@@ -69,7 +69,6 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);ba
   <div id="end" class="hide stack"><div class="big" id="endT"></div><button id="bAgain">Revancha</button><button id="bMenu" class="alt">Salir</button></div>
 </section>
 </main>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const KEEPER='<svg viewBox="0 0 46 60" width="46" height="60"><rect x="0" y="16" width="12" height="22" rx="6" fill="#111"/><rect x="34" y="16" width="12" height="22" rx="6" fill="#111"/><rect x="9" y="14" width="28" height="30" rx="6" fill="#16a34a"/><circle cx="23" cy="8" r="8" fill="#e8b88a"/><rect x="12" y="44" width="9" height="15" fill="#111"/><rect x="25" y="44" width="9" height="15" fill="#111"/></svg>';
@@ -151,34 +150,28 @@ function finish(){
 
 function begin(){reset();$('#menu').classList.add('hide');$('#game').classList.remove('hide');turn()}
 
-// --- Servidor TURN (relay) para jugar entre redes distintas ---
-// Pegá acá el usuario y la clave que te da tu cuenta gratis de metered.ca (Open Relay / TURN).
-const TURN_USER='', TURN_PASS='';
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}];
-if(TURN_USER){['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'].forEach(u=>ICE.push({urls:u,username:TURN_USER,credential:TURN_PASS}))}
-else{['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'].forEach(u=>ICE.push({urls:u,username:'openrelayproject',credential:'openrelayproject'}))}
-const PEER_OPTS={config:{iceServers:ICE,iceCandidatePoolSize:4}};
-let peer=null,conn=null;const H={};
-room={emit(t,d){try{if(conn&&conn.open)conn.send({t,d})}catch(e){}return Promise.resolve()},on(t,f){H[t]=f}};
-function wire(c){conn=c;c.on('data',m=>{if(m&&H[m.t])H[m.t]({isMe:false,data:m.d})});c.on('close',()=>{$('#status').textContent='Tu rival se desconectó.'})}
+// --- Conexión por ntfy.sh (relay público gratis, sin cuenta ni servidor propio) ---
+const ID=Math.random().toString(36).slice(2),H={};let es=null,topic='',seen=false,helloT=null;
+room={emit(t,d){return fetch('https://ntfy.sh/'+topic,{method:'POST',body:JSON.stringify({t,d,f:ID})}).catch(()=>{})},on(t,f){H[t]=f}};
+function listen(onOpen){
+  es=new EventSource('https://ntfy.sh/'+topic+'/sse');
+  es.onopen=()=>{if(onOpen){const f=onOpen;onOpen=null;f()}};
+  es.onmessage=ev=>{try{const n=JSON.parse(ev.data);if(n.event&&n.event!=='message')return;const m=JSON.parse(n.message);if(!m||m.f===ID)return;if(H[m.t])H[m.t]({isMe:false,data:m.d})}catch(e){}};
+  es.onerror=()=>{if(!seen)$('#menuNote').textContent='Problemas de conexión. Revisá tu internet…'};
+}
 function handlers(){
-  room.on('hello',()=>{if(!host)return;room.emit('start',{});begin()});
-  room.on('start',()=>{if(!host)begin()});
+  room.on('hello',()=>{if(!host||seen)return;seen=true;room.emit('start',{});begin()});
+  room.on('start',()=>{if(host)return;clearInterval(helloT);seen=true;begin()});
   room.on('pick',m=>{if(!host||!m.data)return;if(typeof m.data.t==='number'&&Number.isInteger(m.data.z)&&m.data.z>=0&&m.data.z<6)pick(m.data.t,'r',m.data.z)});
   room.on('res',m=>{if(host||!m.data)return;apply(m.data)});
 }
 function online(code,asHost){
-  if(typeof Peer==='undefined'){$('#menuNote').textContent='No se pudo cargar la conexión online. Revisá tu internet o practicá contra la CPU.';return}
-  mode='online';host=asHost;handlers();
-  const fail=e=>{$('#menuNote').textContent=e&&e.type==='unavailable-id'?'Ese código ya está en uso. Tocá "Crear partida" de nuevo.':e&&e.type==='peer-unavailable'?'No encontré esa partida. Revisá el código.':'Error de conexión. Probá de nuevo.'};
+  mode='online';host=asHost;topic='lmcpen-'+code.toLowerCase();handlers();
   if(asHost){
-    peer=new Peer('lmcpen-'+code.toLowerCase(),PEER_OPTS);peer.on('error',fail);
-    peer.on('open',()=>{$('#menuNote').innerHTML='Código de tu partida: <b style="font-size:28px;letter-spacing:6px">'+code+'</b><br>Pasáselo a tu rival y esperá…'});
-    peer.on('connection',c=>wire(c));
+    listen(()=>{$('#menuNote').innerHTML='Código de tu partida: <b style="font-size:28px;letter-spacing:6px">'+code+'</b><br>Pasáselo a tu rival y esperá…'});
   }else{
     $('#menuNote').textContent='Entrando a la partida '+code+'…';
-    peer=new Peer(undefined,PEER_OPTS);peer.on('error',fail);
-    peer.on('open',()=>{const c=peer.connect('lmcpen-'+code.toLowerCase(),{reliable:true});wire(c);c.on('open',()=>{clearTimeout(tm);room.emit('hello',{})});const tm=setTimeout(()=>{$('#menuNote').textContent='No se pudo conectar entre las dos redes. Probá otra vez o usá datos móviles.'},15000)});
+    listen(()=>{room.emit('hello',{});helloT=setInterval(()=>room.emit('hello',{}),3000);setTimeout(()=>{if(!seen)$('#menuNote').textContent='No encuentro esa partida. Revisá el código y que tu rival ya la haya creado.'},20000)});
   }
 }
 const rnd=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
