@@ -49,7 +49,7 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);ba
   <button id="bCreate">Crear partida online</button>
   <div class="row"><input id="code" maxlength="4" placeholder="CÓDIGO" aria-label="Código de partida"><button id="bJoin" class="alt" style="white-space:nowrap">Unirme</button></div>
   <button id="bCpu" class="alt">Practicar contra la CPU</button>
-  <p class="note" id="menuNote">Uno patea, el otro ataja. 5 penales cada uno; si hay empate, muerte súbita.</p>
+  <p class="note" id="dbg" style="font-family:monospace;font-size:11px"></p><p class="note" id="menuNote">Uno patea, el otro ataja. 5 penales cada uno; si hay empate, muerte súbita.</p>
 </section>
 
 <section id="game" class="stack hide">
@@ -151,13 +151,13 @@ function finish(){
 function begin(){reset();$('#menu').classList.add('hide');$('#game').classList.remove('hide');turn()}
 
 // --- Conexión por ntfy.sh (relay público gratis, sin cuenta ni servidor propio) ---
-const ID=Math.random().toString(36).slice(2),H={};let es=null,topic='',seen=false,helloT=null;
-room={emit(t,d){return fetch('https://ntfy.sh/'+topic,{method:'POST',body:JSON.stringify({t,d,f:ID})}).catch(()=>{})},on(t,f){H[t]=f}};
+const dbg=t=>{const e=document.getElementById('dbg');if(e)e.textContent=(e.textContent+' | '+t).slice(-300)};const ID=Math.random().toString(36).slice(2),H={};let es=null,topic='',seen=false,helloT=null;
+room={emit(t,d){return fetch('https://ntfy.sh/'+topic,{method:'POST',body:JSON.stringify({t,d,f:ID})}).then(r=>dbg('envio '+t+':'+r.status)).catch(e=>dbg('ERROR envio '+t+': '+e))},on(t,f){H[t]=f}};
 function listen(onOpen){
   es=new EventSource('https://ntfy.sh/'+topic+'/sse');
-  es.onopen=()=>{if(onOpen){const f=onOpen;onOpen=null;f()}};
-  es.onmessage=ev=>{try{const n=JSON.parse(ev.data);if(n.event&&n.event!=='message')return;const m=JSON.parse(n.message);if(!m||m.f===ID)return;if(H[m.t])H[m.t]({isMe:false,data:m.d})}catch(e){}};
-  es.onerror=()=>{if(!seen)$('#menuNote').textContent='Problemas de conexión. Revisá tu internet…'};
+  es.onopen=()=>{dbg('suscripto ok');if(onOpen){const f=onOpen;onOpen=null;f()}};
+  es.onmessage=ev=>{try{dbg('recibo');const n=JSON.parse(ev.data);if(n.event&&n.event!=='message')return;const m=JSON.parse(n.message);if(!m||m.f===ID)return;if(H[m.t])H[m.t]({isMe:false,data:m.d})}catch(e){}};
+  es.onerror=()=>{dbg('error de suscripcion');if(!seen)$('#menuNote').textContent='Problemas de conexión. Revisá tu internet…'};
 }
 function handlers(){
   room.on('hello',()=>{if(!host||seen)return;seen=true;room.emit('start',{});begin()});
