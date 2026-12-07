@@ -82,7 +82,8 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);ba
 </main>
 <script>
 // Pegá acá la configuración de Firebase (ver instrucciones). Si queda en null, el juego anda sin login.
-window.FIREBASE_CONFIG=apiKey: "AIzaSyBfb8nQbo-Ps3uCx_iwTusIk0hA937B7C0",authDomain: "lamesachica-b1afd.firebaseapp.com",projectId: "lamesachica-b1afd",storageBucket: "lamesachica-b1afd.firebasestorage.app",messagingSenderId: "919253970047",appId: "1:919253970047:web:e97f3fcde6dc80b953a34a",measurementId: "G-ZKT3K99XBJ";
+//window.FIREBASE_CONFIG=apiKey: "AIzaSyBfb8nQbo-Ps3uCx_iwTusIk0hA937B7C0",authDomain: "lamesachica-b1afd.firebaseapp.com",projectId: "lamesachica-b1afd",storageBucket: "lamesachica-b1afd.firebasestorage.app",messagingSenderId: "919253970047",appId: "1:919253970047:web:e97f3fcde6dc80b953a34a",measurementId: "G-ZKT3K99XBJ";
+window.FIREBASE_CONFIG=null;
 const $=s=>document.querySelector(s);
 const KEEPER='<svg viewBox="0 0 46 60" width="46" height="60"><rect x="0" y="16" width="12" height="22" rx="6" fill="#111"/><rect x="34" y="16" width="12" height="22" rx="6" fill="#111"/><rect x="9" y="14" width="28" height="30" rx="6" fill="#16a34a"/><circle cx="23" cy="8" r="8" fill="#e8b88a"/><rect x="12" y="44" width="9" height="15" fill="#111"/><rect x="25" y="44" width="9" height="15" fill="#111"/></svg>';
 let room=null,mode=null,host=false,S=null,P={};
