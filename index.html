@@ -151,6 +151,13 @@ function finish(){
 
 function begin(){reset();$('#menu').classList.add('hide');$('#game').classList.remove('hide');turn()}
 
+// --- Servidor TURN (relay) para jugar entre redes distintas ---
+// Pegá acá el usuario y la clave que te da tu cuenta gratis de metered.ca (Open Relay / TURN).
+const TURN_USER='', TURN_PASS='';
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}];
+if(TURN_USER){['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'].forEach(u=>ICE.push({urls:u,username:TURN_USER,credential:TURN_PASS}))}
+else{['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'].forEach(u=>ICE.push({urls:u,username:'openrelayproject',credential:'openrelayproject'}))}
+const PEER_OPTS={config:{iceServers:ICE,iceCandidatePoolSize:4}};
 let peer=null,conn=null;const H={};
 room={emit(t,d){try{if(conn&&conn.open)conn.send({t,d})}catch(e){}return Promise.resolve()},on(t,f){H[t]=f}};
 function wire(c){conn=c;c.on('data',m=>{if(m&&H[m.t])H[m.t]({isMe:false,data:m.d})});c.on('close',()=>{$('#status').textContent='Tu rival se desconectó.'})}
@@ -165,13 +172,13 @@ function online(code,asHost){
   mode='online';host=asHost;handlers();
   const fail=e=>{$('#menuNote').textContent=e&&e.type==='unavailable-id'?'Ese código ya está en uso. Tocá "Crear partida" de nuevo.':e&&e.type==='peer-unavailable'?'No encontré esa partida. Revisá el código.':'Error de conexión. Probá de nuevo.'};
   if(asHost){
-    peer=new Peer('lmcpen-'+code.toLowerCase());peer.on('error',fail);
+    peer=new Peer('lmcpen-'+code.toLowerCase(),PEER_OPTS);peer.on('error',fail);
     peer.on('open',()=>{$('#menuNote').innerHTML='Código de tu partida: <b style="font-size:28px;letter-spacing:6px">'+code+'</b><br>Pasáselo a tu rival y esperá…'});
     peer.on('connection',c=>wire(c));
   }else{
     $('#menuNote').textContent='Entrando a la partida '+code+'…';
-    peer=new Peer();peer.on('error',fail);
-    peer.on('open',()=>{const c=peer.connect('lmcpen-'+code.toLowerCase(),{reliable:true});wire(c);c.on('open',()=>room.emit('hello',{}))});
+    peer=new Peer(undefined,PEER_OPTS);peer.on('error',fail);
+    peer.on('open',()=>{const c=peer.connect('lmcpen-'+code.toLowerCase(),{reliable:true});wire(c);c.on('open',()=>{clearTimeout(tm);room.emit('hello',{})});const tm=setTimeout(()=>{$('#menuNote').textContent='No se pudo conectar entre las dos redes. Probá otra vez o usá datos móviles.'},15000)});
   }
 }
 const rnd=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
