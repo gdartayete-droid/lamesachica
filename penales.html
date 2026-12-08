@@ -13,7 +13,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 :root[data-theme="dark"]{--bg:#0c1a11;--ink:#f1e8cc;--card:#15271b;--line:#2c4634}
 *{box-sizing:border-box}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:480px;padding:16px;display:flex;flex-direction:column;gap:14px}
+main{width:100%;max-width:480px;padding:58px 16px 16px;display:flex;flex-direction:column;gap:14px}
 h1,.big{font-family:Impact,"Arial Black",sans-serif;font-weight:900;letter-spacing:.5px;margin:0}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:13px 16px;font-weight:700;background:var(--g);color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .15s}
 button:hover{filter:brightness(1.08)}
@@ -59,7 +59,10 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);ba
 #end .big{font-size:40px;line-height:1.05}
 .bar{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-end;min-height:40px}
 .bar button{padding:8px 12px;font-size:14px}
+.bar .lnk{font-size:13px;font-weight:700;color:var(--g);text-decoration:none;border:2px solid var(--gd);padding:6px 10px;border-radius:20px}
+.bar b{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:28px;height:28px;border-radius:50%;background:#f5ecd233;color:#f5ecd2;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;overflow:hidden;flex:none}
+.bar .av{background:var(--gd)}
 .av:empty{display:none}.av img{width:100%;height:100%;object-fit:cover}
 .av.lg{width:96px;height:96px;font-size:40px;align-self:center;background:var(--gd);color:#f5ecd2}
 #prof{background:var(--card);border:2px solid var(--gd);border-radius:14px;padding:14px;text-align:center}
@@ -100,8 +103,6 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);ba
 </section>
 
 
-<section id="prof" class="hide stack"></section>
-
 <section id="game" class="stack hide">
   <div class="topbar"><span class="chip" id="chip">RONDA 1</span><button id="bExit" class="alt sm">✕ Salir</button></div>
   <div class="score">
@@ -127,8 +128,6 @@ input{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);ba
 </section>
 </main>
 <script>
-// Configuración de Firebase (login opcional; si queda en null, el juego anda sin login).
-window.FIREBASE_CONFIG={apiKey:"AIzaSyBfb8nQbo-Ps3uCx_iwTusIk0hA937B7C0",authDomain:"lamesachica-b1afd.firebaseapp.com",projectId:"lamesachica-b1afd",storageBucket:"lamesachica-b1afd.firebasestorage.app",messagingSenderId:"919253970047",appId:"1:919253970047:web:e97f3fcde6dc80b953a34a",measurementId:"G-ZKT3K99XBJ"};
 const $=s=>document.querySelector(s);
 const DEBUG=location.search.includes('debug');
 let room=null,mode=null,host=false,S=null,P={},cpuDiff='normal',cpuHist={kick:[],dive:[]};
@@ -216,7 +215,7 @@ function keeperPose(z){
   const col=z%3,row=Math.floor(z/3);
   let x=gl.offsetLeft+(col+.5)*zw,y=gl.offsetTop+(row+.5)*zh;
   const t=(a,m,s)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) '+(m?'scaleX(-1) ':'')+'rotate('+a+'deg) scale('+s+')';
-  if(col===1)return row===0?t(35,false,1):t(18,false,.82);
+  if(col===1){if(row===0)y+=18;return row===0?t(35,false,.9):t(18,false,.82)}
   x+=col===0?32:-32;if(row===0)y+=14;
   return t(row===0?0:-22,col===2,1);
 }
@@ -304,12 +303,12 @@ function cpuKick(){
 function finish(){
   S.done=true;stopTimer();
   const won=(S.h>S.g)===host;
-  if(mode==='online'&&window.recordResult)recordResult(won);
   if(mode==='cpu'){try{const st=JSON.parse(localStorage.getItem('lmcStats')||'{"p":0,"w":0,"s":0,"b":0}');st.p++;if(won){st.w++;st.s++;st.b=Math.max(st.b,st.s);}else st.s=0;localStorage.setItem('lmcStats',JSON.stringify(st));menuStats();}catch(e){}}
   $('#bGo').classList.add('hide');$('#end').classList.remove('hide');
   $('#endT').textContent=won?'¡GANASTE! 🏆':'Perdiste esta vez';
   $('#endScore').textContent='Final: '+(host?S.h:S.g)+' a '+(host?S.g:S.h);
   setStatus(won?'Festejá, campeón':'A la próxima seguro');
+  if(mode==='online'&&window.recordResult)Promise.resolve(recordResult(won,{my:host?S.h:S.g,opp:host?S.g:S.h})).then(pts=>{if(pts)$('#endScore').textContent+=' · +'+pts+' pts al ranking'}).catch(()=>{});
   if(won){sfx('win');confetti();}
   $('#bAgain').disabled=mode==='online'&&!host;
   $('#bAgain').textContent=mode==='online'&&!host?'Esperando revancha del anfitrión…':'Jugar de nuevo';
@@ -376,58 +375,15 @@ menuStats();
 </script>
 
 <script type="module">
-const C=window.FIREBASE_CONFIG;
-if(C){
-const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
-const {initializeApp}=await import(B+'firebase-app.js');
-const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut}=await import(B+'firebase-auth.js');
-const {getFirestore,doc,getDoc,setDoc,updateDoc,increment}=await import(B+'firebase-firestore.js');
-const app=initializeApp(C),auth=getAuth(app),db=getFirestore(app);
-let me=null,uid=null,rv=null;
-const q=s=>document.querySelector(s);
+const $=s=>document.querySelector(s);
+let LMC=null,rv=null;
+try{({LMC}=await import('./lmc.js'))}catch(e){console.warn('cuentas no disponibles',e)}
 const okImg=u=>typeof u==='string'&&(u.startsWith('data:image/')||u.startsWith('https://'));
 function av(el,p){el.textContent='';if(p&&okImg(p.avatar)){const i=new Image();i.src=p.avatar;i.referrerPolicy='no-referrer';i.alt='';el.appendChild(i)}else if(p&&p.name)el.textContent=p.name[0].toUpperCase()}
-window.showNames=cpu=>{const r=cpu?{name:'CPU'}:rv;q('#nMe').textContent=me?me.name:'VOS';av(q('#aMe'),me);q('#nRv').textContent=r?r.name:'RIVAL';av(q('#aRv'),r)};
-window.loadRival=async u=>{rv=null;if(u&&uid){try{const s=await getDoc(doc(db,'users',String(u)));if(s.exists())rv=s.data()}catch(e){}}window.showNames(false)};
-window.recordResult=async w=>{if(!uid)return;try{await updateDoc(doc(db,'users',uid),{played:increment(1),won:increment(w?1:0)});me.played=(me.played||0)+1;me.won=(me.won||0)+(w?1:0)}catch(e){}};
-function btn(t,f,alt){const b=document.createElement('button');b.textContent=t;b.onclick=f;if(alt)b.className='alt';return b}
-const inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|MicroMessenger|Messenger|; wv\)/i.test(navigator.userAgent);
-let alt=false;
-function say(t){q('#menuNote').textContent=t}
-function fail(e){const c=(e&&e.code)||'error';alt=true;console.warn('login',e);
-  const m={'auth/unauthorized-domain':'Este sitio no está autorizado en Firebase: agregá "'+location.hostname+'" en Authentication > Settings > Authorized domains.',
-  'auth/operation-not-allowed':'El acceso con Google no está habilitado en Firebase (Authentication > Sign-in method > Google).',
-  'auth/popup-closed-by-user':'Se cerró la ventana antes de terminar. Probá de nuevo o usá "Entrar sin ventana".',
-  'auth/cancelled-popup-request':'Se canceló la ventana. Probá de nuevo.',
-  'auth/popup-blocked':'El navegador bloqueó la ventana. Usá "Entrar sin ventana".',
-  'auth/network-request-failed':'Sin conexión con Google. Revisá tu internet.'}[c];
-  say((m||'No se pudo iniciar sesión.')+' ['+c+']');bar()}
-async function login(){
-  if(inApp){say('Estás en el navegador de otra app (WhatsApp, Instagram…) y Google no permite entrar desde ahí. Abrí este link en Chrome o Safari.');
-    try{await navigator.clipboard.writeText(location.href);say('Link copiado. Pegalo en Chrome o Safari: Google no permite iniciar sesión dentro de WhatsApp o Instagram.')}catch(e){}return}
-  const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  try{await signInWithPopup(auth,p)}catch(e){fail(e)}}
-async function loginRedirect(){say('Redirigiendo a Google…');try{await signInWithRedirect(auth,new GoogleAuthProvider())}catch(e){fail(e)}}
-getRedirectResult(auth).catch(fail);
-function bar(){const b=q('#bar');b.textContent='';
-  if(!uid){b.appendChild(btn('Entrar con Google',login,1));if(alt)b.appendChild(btn('Entrar sin ventana',loginRedirect,1));return}
-  const a=document.createElement('span');a.className='av';av(a,me);const n=document.createElement('b');n.textContent=me.name;
-  b.append(a,n,btn('Mi perfil',profile,1),btn('Salir',()=>signOut(auth),1))}
-function profile(){
-  const P=q('#prof');q('#menu').classList.add('hide');P.classList.remove('hide');P.textContent='';
-  const a=document.createElement('span');a.className='av lg';av(a,me);
-  const inp=document.createElement('input');inp.maxLength=16;inp.value=me.name;inp.setAttribute('aria-label','Tu apodo');
-  const f=document.createElement('input');f.type='file';f.accept='image/*';f.setAttribute('aria-label','Foto de perfil');
-  let img=me.avatar||'';
-  f.onchange=()=>{const file=f.files[0];if(!file)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);img=c.toDataURL('image/jpeg',.8);av(a,{name:inp.value||'J',avatar:img})};im.src=URL.createObjectURL(file)};
-  const st=document.createElement('p');st.className='note';st.textContent='Partidos online: '+(me.played||0)+' · Ganados: '+(me.won||0);
-  P.append(a,inp,f,st,
-    btn('Guardar',async()=>{const name=inp.value.trim().slice(0,16)||me.name;try{await updateDoc(doc(db,'users',uid),{name,avatar:img});me.name=name;me.avatar=img;st.textContent='Guardado ✔'}catch(e){st.textContent='No se pudo guardar. Revisá las reglas de Firestore.'}bar()}),
-    btn('Volver',()=>{P.classList.add('hide');q('#menu').classList.remove('hide')},1))}
-onAuthStateChanged(auth,async u=>{
-  uid=u?u.uid:null;window.myUid=uid;me=null;
-  if(u){try{const r=doc(db,'users',uid),s=await getDoc(r);if(s.exists())me=s.data();else{me={name:(u.displayName||'Jugador').split(' ')[0].slice(0,16),avatar:u.photoURL||'',played:0,won:0};await setDoc(r,me)}}catch(e){me={name:'Jugador',avatar:'',played:0,won:0}}}
-  bar()});
-}
+const mine=()=>LMC&&LMC.user;
+window.showNames=cpu=>{const r=cpu?{name:'CPU'}:rv,m=mine();$('#nMe').textContent=m?m.name:'VOS';av($('#aMe'),m);$('#nRv').textContent=r?r.name:'RIVAL';av($('#aRv'),r)};
+window.loadRival=async u=>{rv=null;if(u&&LMC){try{rv=await LMC.getProfile(u)}catch(e){}}window.showNames(false)};
+window.recordResult=async(won,info)=>{if(!LMC||!mine())return false;return LMC.record({game:'penales',mode:'online',oppUid:rv&&rv.uid||null,oppName:rv&&rv.name||'Invitado',my:info.my,opp:info.opp,won})};
+if(LMC){LMC.mountBar($('#bar'));LMC.onChange(u=>{window.myUid=u?u.uid:null})}
 </script>
 </body></html>

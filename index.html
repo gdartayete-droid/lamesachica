@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5132">
-<meta name="description" content="Los juegos de La Mesa Chica F.C.: penales, trivia y armá tu cuadro.">
+<meta name="description" content="Los juegos de La Mesa Chica F.C.: penales, desafío del Daro, ranking e historial.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <title>Juegos · La Mesa Chica F.C.</title>
 <style>
@@ -14,27 +14,71 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif;display:flex;justify-content:center}
 main{width:100%;max-width:480px;padding:16px;display:flex;flex-direction:column;gap:14px}
 h1,.big{font-family:Impact,"Arial Black",sans-serif;font-weight:900;letter-spacing:.5px;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:700;background:var(--g);color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--gd)}
+button.sm{padding:8px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.hide{display:none!important}
 header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:34px}
-header img{width:112px;height:auto;filter:drop-shadow(0 4px 6px #0004)}
-h1{font-size:36px;line-height:1}
+header img{width:96px;height:auto;filter:drop-shadow(0 4px 6px #0004)}
+h1{font-size:34px;line-height:1}
 .sub{color:var(--g);font-size:18px}
-.lead{margin:0;text-align:center;opacity:.8;font-size:15px}
-.grid{display:flex;flex-direction:column;gap:12px;margin-top:6px}
-.game{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--gd);color:var(--ink);text-decoration:none;box-shadow:0 3px 0 var(--gd);transition:transform .1s,box-shadow .1s}
+.note{font-size:13px;opacity:.75;line-height:1.4;margin:0}
+.err{color:#b91c1c;font-weight:600;opacity:1}
+:root[data-theme="dark"] .err{color:#fca5a5}
+.stack{display:flex;flex-direction:column;gap:10px;width:100%}
+.row{display:flex;gap:8px;align-items:center}
+
+/* cuenta */
+#acct{background:var(--card);border:2px solid var(--gd);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.me{display:flex;align-items:center;gap:12px}
+.me .info{flex:1;min-width:0}
+.me .nm{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .pt{font-size:13px;opacity:.8}
+.av{width:44px;height:44px;border-radius:50%;background:var(--gd);color:#f5ecd2;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:34px;height:34px;font-size:15px}
+.av.lg{width:96px;height:96px;font-size:40px;align-self:center}
+
+/* pestañas */
+.tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px}
+.tabs button{flex:1;background:transparent;color:var(--ink);padding:9px 6px;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--gd);color:#f5ecd2}
+
+/* juegos */
+.grid{display:flex;flex-direction:column;gap:12px}
+.game{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--gd);color:var(--ink);text-decoration:none;box-shadow:0 3px 0 var(--gd);transition:transform .1s,box-shadow .1s}
 a.game:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--gd)}
 a.game:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gd)}
-a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.ico{flex:none;width:60px;height:60px;border-radius:14px;background:var(--g);display:grid;place-items:center;font-size:32px}
+.ico{flex:none;width:56px;height:56px;border-radius:14px;background:var(--g);display:grid;place-items:center;font-size:30px;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover}
 .txt{flex:1;min-width:0}
-.name{font-family:Impact,"Arial Black",sans-serif;font-size:22px;letter-spacing:.5px}
+.name{font-family:Impact,"Arial Black",sans-serif;font-size:20px;letter-spacing:.5px}
 .desc{font-size:14px;opacity:.8;margin-top:2px}
 .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--gold);color:#12301c}
 .go{flex:none;font-size:22px;font-weight:900;color:var(--g)}
-.game.soon{opacity:.62;border-style:dashed;box-shadow:none;cursor:default}
+.game.soon{opacity:.62;border-style:dashed;box-shadow:none}
 .game.soon .ico{background:var(--line)}
 .game.soon .tag{background:var(--line);color:var(--ink)}
-footer{text-align:center;font-size:13px;opacity:.6;margin-top:8px}
-#bTheme{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:6;padding:8px 11px;border-radius:50%;font-size:17px;background:var(--card);color:var(--ink);border:2px solid var(--gd);cursor:pointer}
+
+/* listas */
+.list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.list li.me1{border:2px solid var(--g)}
+.pos{width:28px;text-align:center;font-weight:900;font-family:Impact,"Arial Black",sans-serif;font-size:18px;flex:none}
+.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.val{font-weight:900;font-size:18px;flex:none}
+.val small{font-size:11px;font-weight:600;opacity:.7;margin-left:3px}
+.badge{flex:none;font-weight:900;font-size:12px;padding:3px 9px;border-radius:99px}
+.badge.w{background:#16a34a;color:#fff}.badge.l{background:#ef4444;color:#fff}
+.h2{font-family:Impact,"Arial Black",sans-serif;font-size:18px;letter-spacing:.5px;margin:6px 0 0}
+.sel{outline:3px solid var(--gold)}
+footer{text-align:center;font-size:13px;opacity:.6;margin-top:4px}
+#bTheme{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:6;padding:8px 11px;border-radius:50%;font-size:17px;background:var(--card);color:var(--ink);border:2px solid var(--gd)}
+input[type=text]{font:inherit;padding:12px;border-radius:10px;border:2px solid var(--gd);background:var(--card);color:var(--ink);width:100%}
+input[type=file]{font-size:13px;width:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
@@ -45,25 +89,57 @@ footer{text-align:center;font-size:13px;opacity:.6;margin-top:8px}
     <h1>JUEGOS</h1>
     <div class="big sub">La Mesa Chica F.C.</div>
   </header>
-  <p class="lead">Elegí a qué querés jugar.</p>
-  <nav class="grid" aria-label="Juegos">
-    <a class="game" href="penales.html">
-      <div class="ico" aria-hidden="true">⚽</div>
-      <div class="txt"><div class="name">PENALES</div><div class="desc">Uno patea, el otro ataja. Contra la CPU o un amigo online.</div></div>
-      <div class="go" aria-hidden="true">›</div>
-    </a>
-    <div class="game soon" aria-disabled="true">
-      <div class="ico" aria-hidden="true">🧠</div>
-      <div class="txt"><div class="name">TRIVIA LA MESA CHICA</div><div class="desc">Cuánto sabés del club. Para todo el plantel.</div><span class="tag">PRÓXIMAMENTE</span></div>
+
+  <section id="acct" aria-live="polite"><p class="note">Conectando…</p></section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tGames" aria-selected="true">Juegos</button>
+    <button role="tab" id="tRank" aria-selected="false">🏆 Ranking</button>
+    <button role="tab" id="tHist" aria-selected="false">Historial</button>
+  </div>
+
+  <section id="vGames" class="stack">
+    <nav class="grid" aria-label="Juegos">
+      <a class="game" href="penales.html">
+        <div class="ico" aria-hidden="true">⚽</div>
+        <div class="txt"><div class="name">PENALES</div><div class="desc">Uno patea, el otro ataja. Contra la CPU o un amigo online.</div></div>
+        <div class="go" aria-hidden="true">›</div>
+      </a>
+      <a class="game" href="daro.html">
+        <div class="ico" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt=""></div>
+        <div class="txt"><div class="name">DESAFÍO DEL DARO</div><div class="desc">Hacele los 3 penales al Daro para ganarle. Después, bonus de tiros libres.</div></div>
+        <div class="go" aria-hidden="true">›</div>
+      </a>
+      <div class="game soon">
+        <div class="ico" aria-hidden="true">🧠</div>
+        <div class="txt"><div class="name">TRIVIA LA MESA CHICA</div><div class="desc">Cuánto sabés del club. Para todo el plantel.</div><span class="tag">PRÓXIMAMENTE</span></div>
+      </div>
+      <div class="game soon">
+        <div class="ico" aria-hidden="true">📋</div>
+        <div class="txt"><div class="name">ARMÁ TU CUADRO</div><div class="desc">Elegí tu once y simulá el partido. Para los DT.</div><span class="tag">PRÓXIMAMENTE</span></div>
+      </div>
+    </nav>
+  </section>
+
+  <section id="vRank" class="stack hide">
+    <div class="tabs" id="rtabs" role="tablist">
+      <button role="tab" data-f="points" aria-selected="true">General</button>
+      <button role="tab" data-f="pts_penales" aria-selected="false">Penales</button>
+      <button role="tab" data-f="goals_daro" aria-selected="false">Daro</button>
     </div>
-    <div class="game soon" aria-disabled="true">
-      <div class="ico" aria-hidden="true">📋</div>
-      <div class="txt"><div class="name">ARMÁ TU CUADRO</div><div class="desc">Elegí tu once y simulá el partido. Para los DT.</div><span class="tag">PRÓXIMAMENTE</span></div>
-    </div>
-  </nav>
+    <p class="note" id="rnote"></p>
+    <ol class="list" id="rlist"></ol>
+  </section>
+
+  <section id="vHist" class="stack hide"></section>
+
+  <section id="vProf" class="stack hide"></section>
+
   <footer>La Mesa Chica F.C.</footer>
 </main>
+
 <script>
+/* tema (sin dependencias) */
 (function(){
   const r=document.documentElement,b=document.getElementById('bTheme');
   let saved=null;try{saved=localStorage.getItem('lmcTheme')}catch(e){}
@@ -71,5 +147,124 @@ footer{text-align:center;font-size:13px;opacity:.6;margin-top:8px}
   const sync=()=>{b.textContent=r.dataset.theme==='dark'?'☀️':'🌙'};sync();
   b.onclick=()=>{const c=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=c;try{localStorage.setItem('lmcTheme',c)}catch(e){}sync()};
 })();
+</script>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const h=(tag,props,...kids)=>{const e=document.createElement(tag);if(props)for(const k in props){if(k==='class')e.className=props[k];else if(k.startsWith('on'))e[k]=props[k];else e.setAttribute(k,props[k])}e.append(...kids.filter(k=>k!=null&&k!==false));return e};
+const bt=(t,f,alt,sm)=>h('button',{onclick:f,class:(alt?'alt ':'')+(sm?'sm':'')},t);
+let LMC=null,loginNote='',alt=false,view='games',rankField='points';
+
+/* ----- vistas ----- */
+function show(v){
+  view=v;
+  for(const [id,name] of [['vGames','games'],['vRank','rank'],['vHist','hist'],['vProf','prof']])$('#'+id).classList.toggle('hide',name!==v);
+  for(const [id,name] of [['tGames','games'],['tRank','rank'],['tHist','hist']])$('#'+id).setAttribute('aria-selected',String(name===v||(v==='prof'&&name==='games')));
+  $('.tabs').classList.toggle('hide',v==='prof');
+  if(v==='rank')loadRank();
+  if(v==='hist')loadHist();
+  if(v==='prof')drawProfile();
+}
+$('#tGames').onclick=()=>show('games');$('#tRank').onclick=()=>show('rank');$('#tHist').onclick=()=>show('hist');
+
+/* ----- avatar ----- */
+function avatar(p,cls){const a=h('span',{class:'av'+(cls?' '+cls:'')});
+  if(p&&LMC&&LMC.okImg(p.avatar)){const i=new Image();i.src=p.avatar;i.referrerPolicy='no-referrer';i.alt='';a.appendChild(i)}else a.textContent=((p&&p.name)||'?')[0].toUpperCase();return a}
+
+/* ----- cuenta ----- */
+function drawAcct(){
+  const A=$('#acct');A.textContent='';
+  if(!LMC){A.append(h('p',{class:'note err'},'No se pudo conectar con el sistema de cuentas (Firebase). Igual podés jugar como invitado.'));return}
+  const me=LMC.user;
+  if(!me){
+    A.append(h('div',{class:'big',style:'font-size:20px'},'Entrá y quedá en el ranking'),
+      h('p',{class:'note'},'Con tu cuenta de Google guardamos tu perfil, tus puntos y tu historial contra cada rival. Los juegos funcionan igual como invitado.'),
+      h('div',{class:'row'},bt('Entrar con Google',doLogin),alt?bt('Entrar sin ventana',doRedirect,true):null),
+      h('p',{class:'note'+(loginNote?' err':''),id:'lnote'},loginNote));
+    return;
+  }
+  A.append(h('div',{class:'me'},avatar(me),
+    h('div',{class:'info'},h('div',{class:'nm'},me.name),h('div',{class:'pt'},(me.points||0)+' pts · '+(me.won||0)+' ganados online · Daro: mejor '+(me.daro_best||0)+' goles')),
+    ),
+    h('div',{class:'row'},bt('Editar perfil',()=>show('prof'),true,true),bt('Salir',()=>LMC.logout(),true,true)));
+  if(me.offline)A.append(h('p',{class:'note err'},'No pude leer tu perfil de Firestore: revisá las reglas (ver instrucciones). Tus puntos no se van a guardar.'));
+}
+async function doLogin(){
+  loginNote='';
+  if(LMC.inApp){loginNote='Estás en el navegador de otra app (WhatsApp, Instagram…) y Google no deja entrar desde ahí. Abrí este link en Chrome o Safari.';
+    try{await navigator.clipboard.writeText(location.href);loginNote='Link copiado. Pegalo en Chrome o Safari: Google no deja iniciar sesión dentro de WhatsApp o Instagram.'}catch(e){}
+    drawAcct();return}
+  try{await LMC.login()}catch(e){console.warn('login',e);alt=true;loginNote=LMC.explain(e);drawAcct()}
+}
+async function doRedirect(){loginNote='Redirigiendo a Google…';drawAcct();try{await LMC.loginRedirect()}catch(e){loginNote=LMC.explain(e);drawAcct()}}
+
+/* ----- ranking ----- */
+const RK={points:{t:'General',u:'pts',n:'Puntos: online ganado = 3, perdido = 1 · Daro = 1 por gol (+3 si le ganás).'},
+  pts_penales:{t:'Penales',u:'pts',n:'Penales online contra otra persona: ganar = 3 pts, perder = 1 pt.'},
+  goals_daro:{t:'Daro',u:'goles',n:'Goles totales al Daro (penales y tiros libres).'}};
+for(const b of document.querySelectorAll('#rtabs button'))b.onclick=()=>{rankField=b.dataset.f;for(const x of document.querySelectorAll('#rtabs button'))x.setAttribute('aria-selected',String(x===b));loadRank()};
+async function loadRank(){
+  const L=$('#rlist'),N=$('#rnote');L.textContent='';
+  if(!LMC){N.textContent='Ranking no disponible sin conexión con Firebase.';return}
+  N.textContent='Cargando…';
+  try{
+    const rows=await LMC.ranking(rankField,20);
+    N.textContent=RK[rankField].n;
+    if(!rows.length){N.textContent+=' Todavía no hay nadie: ¡sé el primero!';return}
+    const me=LMC.user;
+    rows.forEach((p,i)=>L.append(h('li',{class:me&&me.uid===p.uid?'me1':''},
+      h('span',{class:'pos'},['🥇','🥈','🥉'][i]||String(i+1)),avatar(p,'sm'),h('span',{class:'grow'},p.name||'Jugador'),
+      h('span',{class:'val'},String(p[rankField]),h('small',null,RK[rankField].u)))));
+  }catch(e){console.warn(e);N.textContent='No se pudo leer el ranking. Revisá las reglas de Firestore (ver instrucciones).';N.className='note err'}
+}
+
+/* ----- historial ----- */
+const GN={penales:'Penales',daro:'Desafío del Daro'};
+async function loadHist(){
+  const V=$('#vHist');V.textContent='';
+  if(!LMC||!LMC.user){V.append(h('p',{class:'note'},'Entrá con Google para ver tu historial y tus números contra cada rival.'));return}
+  V.append(h('p',{class:'note'},'Cargando…'));
+  try{
+    const rows=await LMC.history(100);V.textContent='';
+    if(!rows.length){V.append(h('p',{class:'note'},'Todavía no jugaste partidos con la cuenta. Tus penales online y tus intentos al Daro van a aparecer acá.'));return}
+    const rv=new Map();
+    for(const r of rows)if(r.game==='penales'&&r.oppUid){const x=rv.get(r.oppUid)||{name:r.oppName,w:0,l:0};if(r.won)x.w++;else x.l++;rv.set(r.oppUid,x)}
+    if(rv.size){V.append(h('div',{class:'h2'},'CARA A CARA'));
+      const ul=h('ul',{class:'list'});
+      [...rv.values()].sort((a,b)=>(b.w+b.l)-(a.w+a.l)).forEach(x=>ul.append(h('li',null,h('span',{class:'grow'},'vs '+x.name),h('span',{class:'val'},x.w+' – '+x.l,h('small',null,'G – P')))));
+      V.append(ul)}
+    V.append(h('div',{class:'h2'},'ÚLTIMOS PARTIDOS'));
+    const ul=h('ul',{class:'list'});
+    for(const r of rows){
+      const d=r.ts?r.ts.toLocaleDateString('es-UY',{day:'2-digit',month:'2-digit'}):'';
+      ul.append(h('li',null,h('span',{class:'grow'},(r.game==='daro'?'Daro (CPU)':'vs '+r.oppName),h('div',{class:'note'},(GN[r.game]||r.game)+(d?' · '+d:''))),
+        h('span',{class:'val'},r.my+' – '+r.opp),h('span',{class:'badge '+(r.won?'w':'l')},r.won?'G':'P')));
+    }
+    V.append(ul);
+  }catch(e){console.warn(e);V.textContent='';V.append(h('p',{class:'note err'},'No se pudo leer el historial. Revisá las reglas de Firestore (ver instrucciones).'))}
+}
+
+/* ----- perfil ----- */
+function drawProfile(){
+  const V=$('#vProf');V.textContent='';const me=LMC&&LMC.user;
+  if(!me){show('games');return}
+  const a=avatar(me,'lg'),inp=h('input',{type:'text',maxlength:'16','aria-label':'Tu apodo'}),f=h('input',{type:'file',accept:'image/*','aria-label':'Foto de perfil'}),st=h('p',{class:'note'});
+  inp.value=me.name;let img=me.avatar||'';
+  f.onchange=()=>{const file=f.files[0];if(!file)return;const im=new Image();
+    im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);img=c.toDataURL('image/jpeg',.8);a.textContent='';a.appendChild(Object.assign(new Image(),{src:img,alt:''}))};
+    im.src=URL.createObjectURL(file)};
+  V.append(h('div',{class:'h2'},'MI PERFIL'),a,h('label',{class:'note'},'Apodo (se ve en el ranking y ante tus rivales)'),inp,h('label',{class:'note'},'Foto de perfil'),f,st,
+    bt('Guardar',async()=>{try{await LMC.saveProfile({name:inp.value,avatar:img});st.textContent='Guardado ✔';st.className='note'}catch(e){st.textContent='No se pudo guardar. Revisá las reglas de Firestore.';st.className='note err'}}),
+    bt('Volver',()=>show('games'),true));
+}
+
+/* ----- arranque ----- */
+drawAcct();
+try{
+  ({LMC}=await import('./lmc.js'));
+  LMC.onChange(()=>{drawAcct();if(view==='prof'&&!LMC.user)show('games');else if(view==='rank'||view==='hist')show(view)});
+  LMC.redirectResult().catch(e=>{alt=true;loginNote=LMC.explain(e);drawAcct()});
+}catch(e){console.warn('lmc',e);LMC=null;drawAcct()}
+const hash=location.hash.slice(1);if(hash==='ranking')show('rank');
 </script>
 </body></html>
