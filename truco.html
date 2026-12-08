@@ -83,18 +83,31 @@ button:disabled{opacity:.5;cursor:default}
 #acts button{flex:1 1 auto;min-width:104px}
 #log{font-size:12px;opacity:.75;display:flex;flex-direction:column;gap:2px;min-height:62px}
 #log div:last-child{font-weight:800;opacity:1}
-#end{background:var(--card);border:2px solid var(--gd);border-radius:16px;padding:14px;text-align:center}
+#end{position:fixed;inset:0;z-index:7;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;animation:fin .3s ease-out}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+#end .panel{background:var(--card);border:3px solid var(--gd);border-radius:18px;padding:16px;max-width:420px;width:100%;max-height:94vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:stretch;animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+#end .panel.charly{background:linear-gradient(#0f5132,#0c1a11);border-color:var(--gold);color:#f5ecd2}
+#end .panel.charly li{border-color:#ffffff30}
 #end .big{font-size:30px;line-height:1.05}
-#end ul{list-style:none;margin:8px 0;padding:0;font-size:14px;text-align:left}
+#end .gold{color:var(--gold);text-shadow:0 3px 0 #000a;font-size:38px}
+#end .shout{font-weight:800;font-size:17px;animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+#end .chav.jump{align-self:center;width:130px;height:130px;border-color:var(--gold);animation:jump .5s ease-in-out infinite alternate}
+@keyframes jump{from{transform:translateY(6px) rotate(-6deg)}to{transform:translateY(-16px) rotate(6deg)}}
+#end ul{list-style:none;margin:4px 0;padding:0;font-size:14px;text-align:left}
 #end li{padding:3px 0;border-bottom:1px solid var(--line)}
+#end .tot{font-size:22px}
+#bMute{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:6;padding:8px 11px;border-radius:50%;font-size:17px;background:var(--card);color:var(--ink);border:2px solid var(--gd)}
 .rules{background:var(--card);border:2px solid var(--gd);border-radius:14px;padding:14px;font-size:14px;line-height:1.45;text-align:left}
 .rules h3{margin:10px 0 2px;font-family:Impact,"Arial Black",sans-serif;font-size:17px;letter-spacing:.5px}
 .rules ul{margin:4px 0;padding-left:18px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8}
-@media (prefers-reduced-motion:reduce){.card.drop{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.drop,#end .chav.jump,#end .shout,#end .panel{animation:none}}
 </style></head>
 <body>
 <button id="bTheme" aria-label="Cambiar tema">🌙</button>
+<button id="bMute" aria-label="Sonido">🔊</button>
 <a id="bBack" href="index.html" aria-label="Volver al menú de juegos">← Juegos</a>
 <canvas id="fx"></canvas>
 <main>
@@ -152,6 +165,34 @@ let G=null,STATS={p:0,w:0};
 document.documentElement.dataset.theme=saved||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 const sync=()=>{$('#bTheme').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙'};sync();
 $('#bTheme').onclick=()=>{const c=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=c;try{localStorage.setItem('lmcTheme',c)}catch(e){}sync()}})();
+
+/* ---------- audio (sintetizado, sin archivos) ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('lmcMute')==='1'}catch(e){}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,v,to,delay){const a=ac();if(!a||muted)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,f,v,delay){const a=ac();if(!a||muted)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f||1500;const g=a.createGain();g.gain.value=v||.15;s.connect(bp).connect(g).connect(a.destination);s.start(a.currentTime+(delay||0))}
+function sfx(n){
+  switch(n){
+    case 'deal':for(let i=0;i<4;i++)noise(.05,3000,.16,i*.09);break;
+    case 'card':noise(.07,2600,.28);tone(190,.09,'triangle',.14,90);break;
+    case 'trickWin':tone(523,.12,'triangle',.14);tone(784,.2,'triangle',.14,0,.1);break;
+    case 'trickLoss':tone(330,.14,'triangle',.12);tone(247,.22,'triangle',.12,0,.12);break;
+    case 'parda':tone(392,.12,'triangle',.1);tone(392,.12,'triangle',.1,0,.14);break;
+    case 'truco':noise(.1,900,.2);tone(220,.16,'sawtooth',.13);tone(330,.22,'sawtooth',.13,0,.14);break;
+    case 'retruco':noise(.1,900,.22);[247,330,392].forEach((f,i)=>tone(f,.18,'sawtooth',.13,0,i*.12));break;
+    case 'vale4':noise(.14,700,.25);[262,330,392,523].forEach((f,i)=>tone(f,.2,'sawtooth',.14,0,i*.11));break;
+    case 'envido':tone(880,.18,'sine',.14);tone(1175,.28,'sine',.12,0,.12);break;
+    case 'flor':[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.12,0,i*.08));break;
+    case 'quiero':tone(440,.1,'square',.08);tone(660,.18,'square',.08,0,.1);break;
+    case 'no':tone(300,.18,'square',.08,150);noise(.1,400,.15,.05);break;
+    case 'mazo':tone(120,.3,'triangle',.18,60);noise(.12,300,.2);break;
+    case 'win':[523,659,784,1047,1319].forEach((f,i)=>{tone(f,.35,'triangle',.14,0,i*.13);tone(f*2,.25,'sine',.05,0,i*.13)});break;
+    case 'charly':[196,294,392,523,392,523,659].forEach((f,i)=>{tone(f,.5,'sawtooth',.09,0,i*.16);tone(f*2,.35,'triangle',.06,0,i*.16)});noise(1.8,800,.22,.1);break;
+  }
+}
+function syncMute(){$('#bMute').textContent=muted?'🔇':'🔊';$('#bMute').setAttribute('aria-label',muted?'Activar sonido':'Silenciar')}
+$('#bMute').onclick=()=>{muted=!muted;try{localStorage.setItem('lmcMute',muted?'1':'0')}catch(e){}syncMute();if(!muted){ac();sfx('card')}};
+syncMute();
 
 /* ---------- mazo y valores ---------- */
 function mkDeck(){const d=[];for(const s of 'EBOC')for(const n of [1,2,3,4,5,6,7,10,11,12])d.push({s,n,id:s+n});return d}
@@ -239,7 +280,7 @@ function newHand(){
      truco:{level:0,canRaise:null},pend:null,susp:null,over:false,log:[],anim:null,hw:null,busy:false};
   $('#menu').classList.add('hide');$('#rules').classList.add('hide');$('#game').classList.remove('hide');$('#end').classList.add('hide');
   $('#say').textContent=mano==='cpu'?'Yo soy mano. Dale que arranco.':'Sos mano vos. Tirá.';
-  render();loop();
+  sfx('deal');render();loop();
 }
 const after=(ms,f)=>{const tk=G.tk;setTimeout(()=>{if(G&&G.tk===tk&&!G.over)f()},ms)};
 function say(w,t){G.log.push({w,t});if(G.log.length>30)G.log.shift();if(w==='cpu')$('#say').textContent=t;renderLog()}
@@ -278,6 +319,7 @@ function actEnvido(w,kind){
   if(G.pend&&G.pend.type==='envido')G.env.chain.push(v);
   else{if(G.pend&&G.pend.type==='truco')G.susp=G.pend;G.env.chain=[v]}
   G.pend={type:'envido',by:w};
+  sfx('envido');
   say(w,w==='me'?(kind==='real'?'¡Real envido!':'¡Envido!'):pick(kind==='real'?FR.real:FR.envido));
   loop();
 }
@@ -285,9 +327,9 @@ function answerEnvido(w,ans){
   const ch=G.env.chain,caller=G.pend.by,sum=ch.reduce((a,b)=>a+b,0);
   if(ans==='no'){
     const n=ch.length===1?1:ch.slice(0,-1).reduce((a,b)=>a+b,0);
-    say(w,w==='me'?'No quiero.':pick(FR.no));addPts(caller,n,'Envido (no quiso)');
+    sfx('no');say(w,w==='me'?'No quiero.':pick(FR.no));addPts(caller,n,'Envido (no quiso)');
   }else{
-    say(w,w==='me'?'¡Quiero!':pick(FR.quiero));
+    sfx('quiero');say(w,w==='me'?'¡Quiero!':pick(FR.quiero));
     const em=envidoOf(G.hand.me),ec=envidoOf(G.hand.cpu),win=em>ec?'me':ec>em?'cpu':G.mano;
     say('me','Tengo '+em+' de tanto.');
     say('cpu',win==='cpu'?'Tengo '+ec+'. '+pick(FR.gana):'Tengo '+ec+'. '+pick(FR.pierde));
@@ -297,7 +339,7 @@ function answerEnvido(w,ans){
 }
 function actFlor(w){
   const o=other(w),fw=florOf(G.hand[w]),fo=florOf(G.hand[o]);
-  say(w,w==='me'?'¡Flor!':pick(FR.flor));
+  sfx('flor');say(w,w==='me'?'¡Flor!':pick(FR.flor));
   let win=w;if(fo>0)win=fw>fo?w:fo>fw?o:G.mano;
   if(fo>0)say(o,'Yo también tengo flor: '+fo+'.');
   addPts(win,3,'Flor'+(fo>0?' ('+(w==='me'?fw:fo)+' vs '+(w==='me'?fo:fw)+')':''));
@@ -310,34 +352,34 @@ function actTruco(w){
   let lvl;
   if(G.pend&&G.pend.type==='truco'){G.truco.level=G.pend.level;lvl=G.pend.level===2?3:4}
   else lvl=G.truco.level===0?2:(G.truco.level===2?3:4);
-  G.pend={type:'truco',by:w,level:lvl};
+  G.pend={type:'truco',by:w,level:lvl};sfx(lvl===2?'truco':lvl===3?'retruco':'vale4');
   say(w,w==='me'?({2:'¡Truco!',3:'¡Retruco!',4:'¡Vale cuatro!'})[lvl]:pick(lvl===2?FR.truco:lvl===3?FR.retruco:FR.vale4));
   loop();
 }
 function answerTruco(w,ans){
   const p=G.pend;
   if(ans==='no'){
-    say(w,w==='me'?'No quiero.':pick(FR.no));
+    sfx('no');say(w,w==='me'?'No quiero.':pick(FR.no));
     const n=G.truco.level||1;G.pend=null;endHand(p.by,n,'No quiso el '+TN[p.level].toLowerCase());return;
   }
-  say(w,w==='me'?'¡Quiero!':pick(FR.quiero));
+  sfx('quiero');say(w,w==='me'?'¡Quiero!':pick(FR.quiero));
   G.truco.level=p.level;G.truco.canRaise=w;G.pend=null;loop();
 }
 function fold(w){
   if(G.over||G.pend||G.turn!==w)return;
-  say(w,w==='me'?'Me voy al mazo.':pick(FR.mazo));
+  sfx('mazo');say(w,w==='me'?'Me voy al mazo.':pick(FR.mazo));
   endHand(other(w),G.truco.level||1,(w==='me'?'Te fuiste':'El Charly se fue')+' al mazo');
 }
 function playCard(w,idx){
   if(G.over||G.pend||G.turn!==w||!G.left[w].includes(idx))return;
-  const c=G.hand[w][idx];G.left[w]=G.left[w].filter(i=>i!==idx);G.played[w][G.trick]=c;G.anim=c.id;
+  const c=G.hand[w][idx];G.left[w]=G.left[w].filter(i=>i!==idx);G.played[w][G.trick]=c;G.anim=c.id;sfx('card');
   const o=other(w);
   if(G.played[o][G.trick]){G.turn=null;render();after(1100,endTrick)}
   else{G.turn=o;render();loop()}
 }
 function endTrick(){
   const a=str(G.played.me[G.trick]),b=str(G.played.cpu[G.trick]);
-  const r=a>b?'me':b>a?'cpu':'par';G.res.push(r);
+  const r=a>b?'me':b>a?'cpu':'par';G.res.push(r);sfx(r==='me'?'trickWin':r==='cpu'?'trickLoss':'parda');
   if(G.trick===0){G.flor.done=true;G.env.done=true}
   const hw=handWinner(G.res,G.mano);
   if(hw){render();endHand(hw,G.truco.level||1,'Ganó la mano '+(hw==='me'?'vos':'el Charly'));return}
@@ -479,27 +521,30 @@ function renderActs(){
 }
 
 /* ---------- final ---------- */
-function confetti(){const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#16a34a','#c99a1f','#f5ecd2','#ef4444','#4ade80'],ps=[];for(let i=0;i<140;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,c:cols[i%cols.length],vy:2.5+Math.random()*3.5,vx:-1.5+Math.random()*3,r:Math.random()*Math.PI,vr:-.15+Math.random()*.3});let t=0;(function anim(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.y*.02);p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++t<190)requestAnimationFrame(anim);else x.clearRect(0,0,c.width,c.height)})();}
+function confetti(cl){const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=cl||['#16a34a','#c99a1f','#f5ecd2','#ef4444','#4ade80'],ps=[];for(let i=0;i<140;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,c:cols[i%cols.length],vy:2.5+Math.random()*3.5,vx:-1.5+Math.random()*3,r:Math.random()*Math.PI,vr:-.15+Math.random()*.3});let t=0;(function anim(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.y*.02);p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++t<190)requestAnimationFrame(anim);else x.clearRect(0,0,c.width,c.height)})();}
 function showEnd(){
   if(!G||!G.over)return;
   const me=G.pts.me,cp=G.pts.cpu,won=me>cp||(me===cp&&G.hw==='me');
   const E=$('#end');E.classList.remove('hide');E.textContent='';
-  const h=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=txt;return e};
-  E.append(h('div','big',won?'¡LE GANASTE AL CHARLY! 🏆':'Ganó el Charly 🧔'),
-    h('p','note',''),);
-  const ul=document.createElement('ul');
-  G.evs.forEach(x=>ul.appendChild(h('li','',(x.w==='me'?'Vos +':'Charly +')+x.n+' · '+x.why)));
-  E.append(ul,h('div','big','Vos '+me+' – '+cp+' Charly'));
-  E.lastChild.style.fontSize='22px';
-  E.append(h('p','note',won?(pick(['Hay que ser muy bueno.','El Charly no lo puede creer.','Se lo vas a recordar toda la semana.'])):(pick(['El Charly se va riendo.','Otra vez será, mi amigo.','Pidió revancha y todo.']))));
-  const again=h('button','','Otra mano');again.onclick=newHand;
-  const back=h('a','',"Volver a los juegos");back.href='index.html';back.className='alt';back.style.cssText='display:block;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:10px;border:2px solid var(--gd);background:var(--card);color:var(--ink)';
-  E.append(again,back);
+  const el=(tg,c,txt)=>{const e=document.createElement(tg);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e};
+  const P=el('div','panel'+(won?'':' charly'));P.setAttribute('role','dialog');P.setAttribute('aria-label','Resultado de la mano');
+  if(won)P.append(el('div','big','¡LE GANASTE AL CHARLY! 🏆'));
+  else{
+    const im=new Image();im.src=$('#menu .chav').src;im.alt='El Charly festejando';im.className='chav jump';
+    P.append(im,el('div','big gold','¡GANÓ EL CHARLY!'),el('div','shout',pick(["¡Vamo' arriba, Charly!","¡Y dale Charly, dale!","¡Se la di vuelta, mi amigo!"])));
+  }
+  const ul=el('ul');G.evs.forEach(x=>ul.appendChild(el('li','',(x.w==='me'?'Vos +':'Charly +')+x.n+' · '+x.why)));
+  P.append(ul,el('div','big tot','Vos '+me+' – '+cp+' Charly'));
+  P.append(el('p','note',won?pick(['Hay que ser muy bueno.','El Charly no lo puede creer.','Se lo vas a recordar toda la semana.']):pick(['Pidió revancha y todo.','Otra vez será, mi amigo.','El Charly se va cantando.'])));
+  const again=el('button','','Otra mano');again.onclick=newHand;
+  const back=el('a','','Volver a los juegos');back.href='index.html';
+  back.style.cssText='display:block;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:10px;border:2px solid var(--gd);background:var(--card);color:var(--ink)';
+  P.append(again,back);E.appendChild(P);again.focus();
   say('cpu',won?'Bien jugado. La revancha es mía.':'¡Te gané, mi amigo!');
   try{STATS=Object.assign(STATS,JSON.parse(localStorage.getItem('lmcTruco')||'{}'));STATS.p++;if(won)STATS.w++;localStorage.setItem('lmcTruco',JSON.stringify(STATS))}catch(e){}
   menuStats();
-  if(won)confetti();
-  if(window.recordResult)Promise.resolve(recordResult({my:me,opp:cp,won})).then(p=>{if(p){const n=document.createElement('p');n.className='note';n.textContent='+'+p+' pts al ranking';E.insertBefore(n,again)}}).catch(()=>{});
+  if(won){sfx('win');confetti()}else{sfx('charly');confetti(['#ef4444','#c99a1f','#f5ecd2','#ffffff','#16a34a'])}
+  if(window.recordResult)Promise.resolve(recordResult({my:me,opp:cp,won})).then(p=>{if(p){const n=el('p','note','+'+p+' pts al ranking');P.insertBefore(n,again)}}).catch(()=>{});
 }
 function menuStats(){try{const s=JSON.parse(localStorage.getItem('lmcTruco')||'null');$('#best').textContent=s&&s.p?'Le ganaste al Charly '+(s.w||0)+' de '+s.p+' manos':''}catch(e){}}
 
@@ -514,7 +559,7 @@ $('#rules').innerHTML='<h3>LA BARAJA</h3><p>Española de 40 cartas. Cada uno rec
 +'<button id="bRulesBack" class="alt" style="width:100%;margin-top:8px">Volver</button>';
 $('#bRules').onclick=()=>{$('#menu').classList.add('hide');$('#rules').classList.remove('hide')};
 $('#bRulesBack').onclick=()=>{$('#rules').classList.add('hide');$('#menu').classList.remove('hide')};
-$('#bStart').onclick=newHand;
+$('#bStart').onclick=()=>{ac();newHand()};
 $('#bExit').onclick=()=>{if(G&&!G.over&&!confirm('¿Abandonás la mano?'))return;location.reload()};
 menuStats();
 </script>
