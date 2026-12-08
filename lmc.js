@@ -6,7 +6,7 @@ const B='https://www.gstatic.com/firebasejs/10.12.2/';
 const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
 const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
 
-const DEF={played:0,won:0,points:0,pts_penales:0,goals_daro:0,daro_played:0,daro_best:0};
+const DEF={played:0,won:0,points:0,pts_penales:0,goals_daro:0,daro_played:0,daro_best:0,truco_played:0,truco_won:0};
 const okImg=u=>typeof u==='string'&&(u.startsWith('data:image/')||u.startsWith('https://'));
 const inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|MicroMessenger|Messenger|; wv\)/i.test(navigator.userAgent);
 const firstName=u=>(u.displayName||'Jugador').split(' ')[0].slice(0,16);
@@ -81,6 +81,8 @@ export const LMC={
       pts=r.won?3:1;inc.played=1;inc.won=r.won?1:0;inc.pts_penales=pts;
     }else if(r.game==='daro'){
       pts=r.my+(r.won?3:0);inc.goals_daro=r.my;if(!r.bonus)inc.daro_played=1;
+    }else if(r.game==='truco'){
+      pts=r.won?3:0;inc.truco_played=1;inc.truco_won=r.won?1:0;
     }else return false;
     inc.points=pts;
     const upd={};for(const k in inc)upd[k]=F.increment(inc[k]);
