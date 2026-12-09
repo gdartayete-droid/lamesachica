@@ -215,7 +215,7 @@ function newGame(tid){
 }
 
 function defaultLineup(tid){
-  const team=TEAMS[tid];
+  const team=TEAMS.find(t=>t.id===tid);
   const arq=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='ARQ').sort((a,b)=>b.p.ovr-a.p.ovr);
   const def=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='DEF').sort((a,b)=>b.p.ovr-a.p.ovr);
   const vol=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='VOL').sort((a,b)=>b.p.ovr-a.p.ovr);
@@ -246,7 +246,7 @@ function renderTeams(){
 }
 
 function renderDash(){
-  const t=TEAMS[G.teamId];
+  const t=TEAMS.find(x=>x.id===G.teamId);
   document.getElementById('d-name').textContent=t.name;
   const ordered=getOrdered();
   const pos=ordered.findIndex(x=>x.id===G.teamId)+1;
@@ -258,7 +258,7 @@ function renderDash(){
     const round=G.fixture[G.fecha];
     const m=round?round.find(x=>x.includes(G.teamId)):[G.teamId,-1];
     const opp=m[0]===G.teamId?m[1]:m[0];
-    nx.textContent=opp>=0?('Próximo: vs '+TEAMS[opp].name+(m[0]===G.teamId?' (Local)':' (Visita)')):'Sin partido';
+    nx.textContent=opp>=0?('Próximo: vs '+TEAMS.find(x=>x.id===opp).name+(m[0]===G.teamId?' (Local)':' (Visita)')):'Sin partido';
     document.getElementById('btn-play').style.display='block';
     document.getElementById('phase-note').textContent='Fase regular: '+G.fixture.length+' fechas. Top 6→Oro, 7-12→Plata, 13-19→Bronce.';
   }else if(G.phase==='cup'){
@@ -298,7 +298,7 @@ function renderTable(){
 function goSquad(){show('v-squad');renderSquad();}
 
 function renderSquad(){
-  const team=TEAMS[G.teamId];
+  const team=TEAMS.find(t=>t.id===G.teamId);
   const el=document.getElementById('squad');el.innerHTML='';
   const sorted=team.players.map((p,i)=>({p,i})).sort((a,b)=>{
     const aTit=G.lineup.includes(a.i)?1:0;
@@ -325,8 +325,9 @@ function togglePlayer(i){
 }
 
 function updateLineupCount(){
+  const team=TEAMS.find(t=>t.id===G.teamId);
   const n=G.lineup.length;
-  const hasArq=G.lineup.some(i=>TEAMS[G.teamId].players[i].pos==='ARQ');
+  const hasArq=G.lineup.some(i=>team.players[i].pos==='ARQ');
   document.getElementById('lineup-count').textContent=n+' / 11 titulares'+(hasArq?' ✓':' (necesitás 1 ARQ)');
   document.getElementById('btn-match').disabled=n!==11||!hasArq;
 }
@@ -342,9 +343,11 @@ function startMatch(){
   const [h,a]=round[myIdx];
   const userHome=h===G.teamId;
   const opp=userHome?a:h;
+  const hTeam=TEAMS.find(t=>t.id===h);
+  const aTeam=TEAMS.find(t=>t.id===a);
   const hLineup=userHome?G.lineup:defaultLineup(h);
   const aLineup=userHome?defaultLineup(a):G.lineup;
-  const result=simMatch(TEAMS[h],hLineup,TEAMS[a],aLineup);
+  const result=simMatch(hTeam,hLineup,aTeam,aLineup);
   applyResult(h,a,result.hg,result.ag);
   simOthers(myIdx);
   G.fecha++;G._last={h,a,result,userHome};save();showMatchView();
@@ -355,16 +358,20 @@ function simOthers(excludeIdx){
   for(let i=0;i<round.length;i++){
     if(i===excludeIdx) continue;
     const [h,a]=round[i];if(h<0||a<0) continue;
-    const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
+    const hTeam=TEAMS.find(t=>t.id===h);
+    const aTeam=TEAMS.find(t=>t.id===a);
+    const result=simMatch(hTeam,defaultLineup(h),aTeam,defaultLineup(a));
     applyResult(h,a,result.hg,result.ag);
   }
 }
 
 function showMatchView(){
   const {h,a,result,userHome}=G._last;
+  const hTeam=TEAMS.find(t=>t.id===h);
+  const aTeam=TEAMS.find(t=>t.id===a);
   document.getElementById('m-title').textContent='Fecha '+(G.fecha)+' · Liga';
-  document.getElementById('m-h').textContent=TEAMS[h].name;
-  document.getElementById('m-a').textContent=TEAMS[a].name;
+  document.getElementById('m-h').textContent=hTeam.name;
+  document.getElementById('m-a').textContent=aTeam.name;
   document.getElementById('m-sh').textContent=result.hg;
   document.getElementById('m-sa').textContent=result.ag;
   const log=document.getElementById('m-log');
@@ -387,7 +394,9 @@ function simAll(){
   const round=G.fixture[G.fecha];
   for(let i=0;i<round.length;i++){
     const [h,a]=round[i];if(h<0||a<0) continue;
-    const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
+    const hTeam=TEAMS.find(t=>t.id===h);
+    const aTeam=TEAMS.find(t=>t.id===a);
+    const result=simMatch(hTeam,defaultLineup(h),aTeam,defaultLineup(a));
     applyResult(h,a,result.hg,result.ag);
   }
   G.fecha++;save();
@@ -428,14 +437,18 @@ function playCupRound(){
     const [h,a]=matches[i];
     if(i===myIdx){
       const userHome=h===G.teamId;
+      const hTeam=TEAMS.find(t=>t.id===h);
+      const aTeam=TEAMS.find(t=>t.id===a);
       const hLineup=userHome?G.lineup:defaultLineup(h);
       const aLineup=userHome?defaultLineup(a):G.lineup;
-      const result=simMatch(TEAMS[h],hLineup,TEAMS[a],aLineup);
+      const result=simMatch(hTeam,hLineup,aTeam,aLineup);
       applyResult(h,a,result.hg,result.ag);
       results.push({h,a,hg:result.hg,ag:result.ag});
       G._last={h,a,result,userHome};
     }else{
-      const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
+      const hTeam=TEAMS.find(t=>t.id===h);
+      const aTeam=TEAMS.find(t=>t.id===a);
+      const result=simMatch(hTeam,defaultLineup(h),aTeam,defaultLineup(a));
       applyResult(h,a,result.hg,result.ag);
       results.push({h,a,hg:result.hg,ag:result.ag});
     }
@@ -457,9 +470,10 @@ function advanceCup(winners){
 }
 
 function showFinal(winner){
+  const winnerTeam=TEAMS.find(t=>t.id===winner);
   document.getElementById('f-emoji').textContent=G.cup.name==='Oro'?'🏆':G.cup.name==='Plata'?'🥈':'🥉';
   document.getElementById('f-title').textContent='Campeón Copa de '+G.cup.name;
-  document.getElementById('f-sub').textContent='Ganó: '+TEAMS[winner].name+(winner===G.teamId?' · ¡FELICITACIONES, DT!':'');
+  document.getElementById('f-sub').textContent='Ganó: '+winnerTeam.name+(winner===G.teamId?' · ¡FELICITACIONES, DT!':'');
   show('v-final');
 }
 
