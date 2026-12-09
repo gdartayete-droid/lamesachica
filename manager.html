@@ -48,6 +48,14 @@ main{flex:1;padding:16px;max-width:620px;margin:0 auto;width:100%}
 .sv{font-size:22px;font-weight:900;color:var(--gold)}.sl{font-size:10px;opacity:.6;text-transform:uppercase}
 h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:13px;margin-bottom:14px}
 .note{font-size:12px;opacity:.7;line-height:1.4;margin-top:14px;padding:12px;background:rgba(245,158,11,.1);border-radius:12px;border:1px solid rgba(245,158,11,.3)}
+.fixture-match{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd);font-size:13px}
+.fixture-match:last-child{border-bottom:none}
+.fixture-match .teams{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fixture-match .score-result{font-weight:900;color:var(--gold);min-width:50px;text-align:center}
+.fixture-match .team-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fixture-match .team-name.home{text-align:right}
+.fixture-match .team-name.away{text-align:left}
+.fixture-match .vs-text{font-size:11px;opacity:.5}
 </style>
 </head>
 <body>
@@ -64,6 +72,10 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 <button class="btn btn-primary" id="btn-play" onclick="goSquad()">Armar 11 y Jugar</button>
 <button class="btn btn-sec" onclick="simAll()">Simular fecha (sin jugar)</button>
 </div>
+
+<h2 style="margin-top:18px">📅 Partidos de la Fecha <span id="fixture-date-num">1</span></h2>
+<div class="card" id="fixture-list" style="padding:0"></div>
+
 <h2 style="margin-top:18px">📊 Tabla de Posiciones</h2>
 <div class="card" id="table" style="padding:0 14px"></div>
 <div class="note" id="phase-note"></div>
@@ -146,23 +158,23 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v3';
+const KEY='lmcManager_v4';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
-// FIXTURE CORRECTO: round-robin con IDs reales (1 a N)
-function makeFixture(n){
-  const teamIds=TEAMS.map(t=>t.id); // [1,2,3,...,19]
-  const total=n%2===0?n:n+1; // si es impar, agregamos un "bye" ficticio
-  const slots=[...teamIds];
-  if(n%2===1) slots.push(-1); // -1 = bye
+// FIXTURE: 19 equipos, 19 fechas, 9 partidos + 1 bye por fecha
+function makeFixture(){
+  const n=TEAMS.length; // 19
+  const teamIds=TEAMS.map(t=>t.id); // [1,2,...,19]
   
+  // Agregar equipo fantasma (-1) para hacer par (20)
+  const slots=[...teamIds, -1];
+  const total=20;
   const rounds=[];
-  const numRounds=total-1; // 19 rondas para 19 equipos
   
-  for(let r=0;r<numRounds;r++){
+  for(let r=0;r<n;r++){ // 19 rondas
     const arr=slots.slice();
-    // Rotación: el primero queda fijo, los demás rotan en sentido horario
+    // Rotación: el primero fijo, los demás rotan
     if(r>0){
       const last=arr.pop();
       arr.splice(1,0,last);
@@ -172,11 +184,10 @@ function makeFixture(n){
       const home=arr[i];
       const away=arr[total-1-i];
       if(home===-1||away===-1){
-        // Uno de los dos tiene bye
         const real=home===-1?away:home;
-        matches.push([real,-1]); // bye
+        matches.push({home:real,away:-1}); // bye
       }else{
-        matches.push([home,away]);
+        matches.push({home,away});
       }
     }
     rounds.push(matches);
@@ -228,7 +239,7 @@ function applyResult(h,a,hg,ag){
 }
 
 function newGame(tid){
-  G={teamId:tid,fecha:0,phase:'liga',fixture:makeFixture(TEAMS.length),table:{},lineup:defaultLineup(tid),cup:null};
+  G={teamId:tid,fecha:0,phase:'liga',fixture:makeFixture(),table:{},lineup:defaultLineup(tid),cup:null};
   TEAMS.forEach(t=>G.table[t.id]={j:0,g:0,gc:0,pts:0});
   save();show('v-dash');renderDash();
 }
@@ -264,6 +275,27 @@ function renderTeams(){
   });
 }
 
+function renderFixture(){
+  const round=G.fixture[G.fecha];
+  document.getElementById('fixture-date-num').textContent=G.fecha+1;
+  const el=document.getElementById('fixture-list');
+  el.innerHTML='';
+  round.forEach(m=>{
+    const div=document.createElement('div');
+    div.className='fixture-match';
+    if(m.away===-1){
+      // Bye
+      const team=TEAMS.find(t=>t.id===m.home);
+      div.innerHTML='<div class="teams"><span class="team-name home">'+team.name+'</span><span class="vs-text">LIBRE</span></div>';
+    }else{
+      const home=TEAMS.find(t=>t.id===m.home);
+      const away=TEAMS.find(t=>t.id===m.away);
+      div.innerHTML='<div class="teams"><span class="team-name home">'+home.name+'</span><span class="vs-text">vs</span><span class="team-name away">'+away.name+'</span></div>';
+    }
+    el.appendChild(div);
+  });
+}
+
 function renderDash(){
   const t=TEAMS.find(x=>x.id===G.teamId);
   document.getElementById('d-name').textContent=t.name;
@@ -271,31 +303,33 @@ function renderDash(){
   const pos=ordered.findIndex(x=>x.id===G.teamId)+1;
   document.getElementById('d-pos').textContent=pos+'°';
   document.getElementById('d-pts').textContent=G.table[G.teamId]?.pts||0;
-  document.getElementById('d-f').textContent=G.phase==='cup'?'Copa':(G.fecha+1)+'/'+G.fixture.length;
-  const nx=document.getElementById('d-next');
+  document.getElementById('d-f').textContent=(G.fecha+1)+'/'+G.fixture.length;
+  
   if(G.phase==='liga'){
     const round=G.fixture[G.fecha];
-    const m=round?round.find(x=>x.includes(G.teamId)):null;
-    if(m){
-      const opp=m[0]===G.teamId?m[1]:m[0];
-      if(opp===-1){
+    const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
+    const nx=document.getElementById('d-next');
+    if(myMatch){
+      if(myMatch.away===-1){
         nx.textContent='Fecha de descanso (bye)';
       }else{
-        nx.textContent='Próximo: vs '+TEAMS.find(x=>x.id===opp).name+(m[0]===G.teamId?' (Local)':' (Visita)');
+        const opp=myMatch.home===G.teamId?myMatch.away:myMatch.home;
+        const oppTeam=TEAMS.find(x=>x.id===opp);
+        nx.textContent='Próximo: vs '+oppTeam.name+(myMatch.home===G.teamId?' (Local)':' (Visita)');
       }
-    }else{
-      nx.textContent='Sin partido';
     }
     document.getElementById('btn-play').style.display='block';
-    document.getElementById('phase-note').textContent='Fase regular: '+G.fixture.length+' fechas. Top 6→Oro, 7-12→Plata, 13-19→Bronce.';
+    document.getElementById('phase-note').textContent='Fase regular: 19 fechas. Top 6→Oro, 7-12→Plata, 13-19→Bronce.';
   }else if(G.phase==='cup'){
-    nx.textContent='Copa de '+G.cup.name+' · Ronda '+(G.cup.round+1);
+    document.getElementById('d-next').textContent='Copa de '+G.cup.name;
     document.getElementById('btn-play').style.display='none';
     document.getElementById('phase-note').textContent='Estás en la Copa de '+G.cup.name+'.';
   }else{
-    nx.textContent='';document.getElementById('btn-play').style.display='none';
+    document.getElementById('d-next').textContent='';
+    document.getElementById('btn-play').style.display='none';
     document.getElementById('phase-note').textContent='Temporada terminada.';
   }
+  renderFixture();
   renderTable();
 }
 
@@ -361,20 +395,14 @@ function updateLineupCount(){
 
 function startMatch(){
   const round=G.fixture[G.fecha];
-  const m=round.find(x=>x.includes(G.teamId));
-  if(!m){
-    // No debería pasar, pero por seguridad
+  const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
+  if(!myMatch||myMatch.away===-1){
+    // Bye o error
     G.fecha++;save();
     if(G.fecha>=G.fixture.length){startCup();return;}
     show('v-dash');renderDash();return;
   }
-  const [h,a]=m;
-  if(a===-1){
-    // Bye: no hay partido, avanzamos
-    G.fecha++;save();
-    if(G.fecha>=G.fixture.length){startCup();return;}
-    show('v-dash');renderDash();return;
-  }
+  const {home:h,away:a}=myMatch;
   const userHome=h===G.teamId;
   const hTeam=TEAMS.find(t=>t.id===h);
   const aTeam=TEAMS.find(t=>t.id===a);
@@ -382,7 +410,7 @@ function startMatch(){
   const aLineup=userHome?defaultLineup(a):G.lineup;
   const result=simMatch(hTeam,hLineup,aTeam,aLineup);
   applyResult(h,a,result.hg,result.ag);
-  // Simular los otros partidos de la fecha
+  // Simular los otros 8 partidos de la fecha
   simOthers();
   G.fecha++;G._last={h,a,result,userHome};save();showMatchView();
 }
@@ -390,13 +418,12 @@ function startMatch(){
 function simOthers(){
   const round=G.fixture[G.fecha];
   for(const m of round){
-    const [h,a]=m;
-    if(h===G.teamId||a===G.teamId) continue; // ya jugado
-    if(h===-1||a===-1) continue; // bye
-    const hTeam=TEAMS.find(t=>t.id===h);
-    const aTeam=TEAMS.find(t=>t.id===a);
-    const result=simMatch(hTeam,defaultLineup(h),aTeam,defaultLineup(a));
-    applyResult(h,a,result.hg,result.ag);
+    if(m.home===G.teamId||m.away===G.teamId) continue;
+    if(m.away===-1) continue; // bye
+    const hTeam=TEAMS.find(t=>t.id===m.home);
+    const aTeam=TEAMS.find(t=>t.id===m.away);
+    const result=simMatch(hTeam,defaultLineup(m.home),aTeam,defaultLineup(m.away));
+    applyResult(m.home,m.away,result.hg,result.ag);
   }
 }
 
@@ -428,12 +455,11 @@ function afterMatch(){
 function simAll(){
   const round=G.fixture[G.fecha];
   for(const m of round){
-    const [h,a]=m;
-    if(h===-1||a===-1) continue; // bye
-    const hTeam=TEAMS.find(t=>t.id===h);
-    const aTeam=TEAMS.find(t=>t.id===a);
-    const result=simMatch(hTeam,defaultLineup(h),aTeam,defaultLineup(a));
-    applyResult(h,a,result.hg,result.ag);
+    if(m.away===-1) continue; // bye
+    const hTeam=TEAMS.find(t=>t.id===m.home);
+    const aTeam=TEAMS.find(t=>t.id===m.away);
+    const result=simMatch(hTeam,defaultLineup(m.home),aTeam,defaultLineup(m.away));
+    applyResult(m.home,m.away,result.hg,result.ag);
   }
   G.fecha++;save();
   if(G.fecha>=G.fixture.length){startCup();return;}
@@ -469,7 +495,6 @@ function playCupRound(){
   const c=G.cup;const matches=c.bracket;
   const myMatch=matches.find(m=>m.includes(G.teamId));
   if(!myMatch){
-    // No estoy en esta ronda (bye o ya eliminado)
     advanceCupWithoutMe();
     return;
   }
@@ -482,7 +507,6 @@ function playCupRound(){
   const aLineup=userHome?defaultLineup(a):G.lineup;
   const result=simMatch(hTeam,hLineup,aTeam,aLineup);
   applyResult(h,a,result.hg,result.ag);
-  // Simular otros partidos de la ronda
   for(let i=0;i<matches.length;i++){
     if(i===myIdx) continue;
     const [mh,ma]=matches[i];
@@ -496,16 +520,11 @@ function playCupRound(){
   save();
   showMatchView();
   document.getElementById('m-title').textContent='Copa de '+c.name+' · '+(c.round===0?'Cuartos':c.round===1?'Semifinal':'Final');
-  // Override del botón para avanzar a siguiente ronda
   document.getElementById('m-next').onclick=()=>{
     const winners=matches.map(m=>{
       const [mh,ma]=m;
       if(mh===-1||ma===-1) return mh===-1?ma:mh;
-      const mhTeam=TEAMS.find(t=>t.id===mh);
-      const maTeam=TEAMS.find(t=>t.id===ma);
-      // Ya se aplicó el resultado, usar tabla
       const ts=G.table[mh],ta=G.table[ma];
-      // Comparar último resultado... simplificación: usar el que tenga más puntos en esta ronda
       return ts.pts>ta.pts?mh:(ta.pts>ts.pts?ma:mh);
     });
     advanceCup(winners);
