@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#064e3b">
+<title>Manager · Liga MVD</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#022c22;--ink:#ecfdf5;--g:#10b981;--gold:#f59e0b;--card:rgba(255,255,255,.08);--bd:rgba(255,255,255,.15)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;display:flex;flex-direction:column}
+header{padding:16px 20px;text-align:center;background:rgba(0,0,0,.25);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+header h1{font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--g),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+main{flex:1;padding:16px;max-width:620px;margin:0 auto;width:100%}
+.view{display:none;animation:fade .3s}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:.2s;margin-bottom:10px}
+.btn-primary{background:var(--g);color:#022c22;box-shadow:0 4px 12px rgba(16,185,129,.3)}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn-primary:disabled{background:#475569;color:#94a3b8;box-shadow:none;cursor:not-allowed;transform:none}
+.btn-sec{background:var(--card);color:var(--ink);border:1px solid var(--bd)}
+.btn-back{background:none;color:var(--ink);opacity:.7;font-size:13px;padding:6px 0;width:auto;margin-bottom:14px;border:none;cursor:pointer;font-family:inherit;font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:10px;backdrop-filter:blur(8px)}
+.team-sel{display:flex;align-items:center;gap:12px;cursor:pointer;transition:.2s}
+.team-sel:hover{background:rgba(255,255,255,.1);border-color:var(--g)}
+.badge{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0;text-align:center;line-height:1;padding:2px}
+.prow{display:flex;align-items:center;padding:11px 12px;border-bottom:1px solid var(--bd);cursor:pointer;transition:.15s}
+.prow:last-child{border-bottom:none}
+.prow:hover{background:rgba(255,255,255,.05)}
+.prow.tit{background:rgba(16,185,129,.15);border-left:3px solid var(--g)}
+.pinfo{flex:1;margin-left:10px;min-width:0}.pname{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppos{font-size:11px;opacity:.6;text-transform:uppercase}
+.povr{font-weight:900;font-size:17px;color:var(--gold);width:28px;text-align:right;flex-shrink:0}
+.pst{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:800;margin-left:6px;flex-shrink:0}
+.pst.t{background:var(--g);color:#022c22}.pst.b{background:rgba(255,255,255,.1)}
+.score{display:flex;justify-content:center;align-items:center;gap:16px;margin:14px 0}
+.steam{text-align:center;flex:1;min-width:0}.steam small{font-size:11px;opacity:.6;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sval{font-size:40px;font-weight:900;color:var(--gold)}
+.vs{font-size:13px;opacity:.4;font-weight:700}
+.log{background:rgba(0,0,0,.3);border-radius:12px;padding:14px;height:230px;overflow-y:auto;font-size:13px;line-height:1.5;border:1px solid var(--bd);margin-bottom:14px}
+.le{margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.05);animation:sl .3s}
+@keyframes sl{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.le.goal{color:var(--gold);font-weight:700}.le .mn{color:var(--g);font-weight:800;margin-right:5px}
+.th{display:flex;padding:6px 0;font-size:10px;opacity:.5;text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--bd)}
+.tr{display:flex;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.tr.me{color:var(--gold);font-weight:700;background:rgba(16,185,129,.1);margin:0 -14px;padding:9px 14px}
+.tr span{flex:1;text-align:center}.tr span:first-child{text-align:left;flex:2.2}
+.stat{display:flex;justify-content:space-around;margin-bottom:14px}.stat div{text-align:center}
+.sv{font-size:22px;font-weight:900;color:var(--gold)}.sl{font-size:10px;opacity:.6;text-transform:uppercase}
+h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:13px;margin-bottom:14px}
+.note{font-size:12px;opacity:.7;line-height:1.4;margin-top:14px;padding:12px;background:rgba(245,158,11,.1);border-radius:12px;border:1px solid rgba(245,158,11,.3)}
+</style>
+</head>
+<body>
+<header><h1>⚽ MANAGER · LIGA MVD</h1></header>
+<main>
+<div id="v-select" class="view active"><h2>Elegí tu equipo</h2><div class="sub">Divisional A · 19 cuadros</div><div id="teams"></div></div>
+
+<div id="v-dash" class="view">
+<button class="btn-back" onclick="resetGame()">← Cambiar equipo / reiniciar</button>
+<div class="card" style="text-align:center">
+<div id="d-name" style="color:var(--gold);font-weight:900;font-size:20px;margin-bottom:8px"></div>
+<div class="stat"><div><div class="sv" id="d-pos">-</div><div class="sl">Posición</div></div><div><div class="sv" id="d-pts">0</div><div class="sl">Puntos</div></div><div><div class="sv" id="d-f">1</div><div class="sl">Fecha</div></div></div>
+<div id="d-next" style="opacity:.7;font-size:13px;margin-bottom:12px"></div>
+<button class="btn btn-primary" id="btn-play" onclick="goSquad()">Armar 11 y Jugar</button>
+<button class="btn btn-sec" onclick="simAll()">Simular fecha (sin jugar)</button>
+</div>
+<h2 style="margin-top:18px">📊 Tabla de Posiciones</h2>
+<div class="card" id="table" style="padding:0 14px"></div>
+<div class="note" id="phase-note"></div>
+</div>
+
+<div id="v-squad" class="view">
+<button class="btn-back" onclick="show('v-dash')">← Volver</button>
+<h2>Alineación inicial</h2>
+<div class="sub">Tocá jugadores para ponerlos de titulares. Necesitás <b>exactamente 11</b> con <b>1 arquero (ARQ)</b>.</div>
+<div class="card" id="squad" style="padding:0;overflow:hidden"></div>
+<div style="font-weight:800;margin-bottom:8px" id="lineup-count">0 / 11 titulares</div>
+<button class="btn btn-primary" id="btn-match" onclick="startMatch()" disabled>Jugar Partido</button>
+</div>
+
+<div id="v-match" class="view"><h2 id="m-title" style="text-align:center"></h2>
+<div class="score"><div class="steam"><small id="m-h"></small><div class="sval" id="m-sh">0</div></div><div class="vs">VS</div><div class="steam"><small id="m-a"></small><div class="sval" id="m-sa">0</div></div></div>
+<div class="log" id="m-log"></div>
+<button class="btn btn-primary" id="m-next" onclick="afterMatch()" style="display:none">Continuar</button>
+</div>
+
+<div id="v-final" class="view"><div class="card" style="text-align:center;padding:30px">
+<div style="font-size:60px" id="f-emoji">🏆</div><h2 id="f-title" style="margin:10px 0"></h2>
+<div id="f-sub" style="opacity:.7;margin-bottom:16px"></div>
+<button class="btn btn-primary" onclick="resetGame()">Jugar otra temporada</button>
+</div></div>
+</main>
+
+<script>
+/* ====== DATOS: 19 equipos reales de Liga MVD con planteles ====== */
+/* Formato: [id, nombre, corto, color1, color2, [[nombre, PJ, goles, asist, rojas], ...]] */
+const RAW=[
+[1,'Artesanal F.C.','ART','#84cc16','#0a0a0a',[['Adrian Alvarez',6,0,1,0],['Alex Mora',17,0,1,0],['Alfonso Montiel',9,1,1,0],['Andres Gonzalez',6,0,0,0],['Cristopher Rodriguez',2,0,0,0],['Diego González',18,27,3,0],['Diego Olaso',1,0,0,0],['Elbio Alvarez',2,1,0,0],['Fabian Olivera',6,0,1,0],['Federico Sellanes',15,2,1,0],['Federico Suarez',11,0,1,0],['Fernando Garcia',18,1,7,0],['Fernando Vigorito',18,0,6,0],['Fernando Granda',8,0,2,0],['Gonzalo Turrion',19,0,0,0],['Gonzalo Bach',18,30,4,0],['Guillermo Appelt',14,1,2,0],['Héctor Olivera',6,0,1,0],['Ignacio Bentancor',19,0,0,0],['Jonathan Lago',9,0,3,0],['Juan Pablo Paz',1,2,1,0],['Martín Straneo',16,4,2,0],['Martin Garcia',12,1,3,0],['Mathias Diaz',11,1,2,0],['Matias Nuñez',1,1,1,0],['Matias Fernández',7,3,1,0],['Mauricio Lemos',7,0,1,0],['Nicolás Montes',16,3,4,0],['Santiago Garcia',15,1,1,0],['Walter Valenti',15,0,2,0],['Wanderson Silveira',19,2,3,0]]],
+[2,'Torrente','TOR','#ef4444','#7f1d1d',[['Alex Fernandez',20,10,2,0],['Alexander Sanchez',1,0,0,0],['Alvaro Brun',2,0,1,0],['Andres Cacharron',2,1,0,0],['Bruno Berro',3,0,0,0],['Carlos Martinez',7,3,1,0],['Christian Pricoli',11,14,1,0],['Christian Silva',12,2,1,0],['Diego Sellanes',18,0,5,0],['Esteban Gomez',17,3,2,0],['Facundo Molina',4,1,1,0],['Federico Ortega',18,1,4,0],['Federico Suárez',7,1,1,0],['Fernando Sellanes',5,0,0,0],['Fernando Alvarez',19,6,9,2],['Fernando Suarez',16,8,5,2],['Gaston Nieves',20,0,6,0],['Gonzalo Olivera',16,2,1,1],['Gonzalo Dominguez',1,0,0,0],['Joaquín Duarte',16,2,2,0],['Jonathan Olid',10,3,2,0],['Juan Manuel Rodriguez',17,8,1,0],['Luciano Porley',8,0,2,0],['Mathias Marchisio',6,0,0,0],['Matias Aldacor',15,0,1,0],['Matias Gelpes',1,0,0,0],['Pablo Conde',7,3,2,0],['Pablo Alvarez',20,0,4,0],['Santiago Tammaro',2,0,0,0],['Xavier Paez',8,7,0,0]]],
+[3,'Marroni F.C.','MAR','#16a34a','#dc2626',[['Carlos Fernandez',4,0,0,0],['Claudio Xaubet',5,0,0,0],['Cristian Medina',22,5,4,0],['Cristian Ramirez',10,0,2,0],['Cristian Diccea',20,2,2,0],['Eduardo Ramos',13,2,0,0],['Enzo Negrin',17,0,1,1],['Federico Goncalvez',17,2,0,0],['Javier Quiroga',6,0,1,0],['Jonathan Muslera',20,3,6,0],['José Rienzo',18,7,1,1],['Lautaro Forner',21,0,8,1],['Mariano Rolla',20,5,0,0],['Martin Coitinho',13,0,3,0],['Mathias Farias',0,0,0,0],['Matias Perillo',15,0,2,0],['Matias Ocampo',1,0,0,0],['Matías Dotti',20,2,5,2],['Mauricio Cardozo',20,4,5,0],['Nicholas Rienzo',16,3,3,0],['Nicolas Garcia',22,8,4,0],['Nicolas Suarez',14,3,1,1],['Richard Rosa',14,0,2,0],['Sebastian Sosa',17,1,0,0],['Washington Guillinea',20,10,7,0],['Yonny Prestes',16,4,2,0]]],
+[4,'S y D Maracaná 1950','MAR2','#16a34a','#0ea5e9',[['Alberto Moreno',3,0,0,0],['Brandon Molina',4,0,1,0],['Brian Coitiño',4,0,0,0],['Bruno Giordano',15,16,7,2],['Christian Apraham',5,2,1,0],['Claudio Olmedo',5,0,1,0],['Daniel Vargas',17,1,3,2],['Diego Ventoso',19,10,3,0],['Enzo Ventoso',19,9,2,1],['Fabian Vargas',19,1,5,0],['Fabian Moraes',12,2,0,0],['Fabio Rocha',14,0,0,1],['Federico Bentancor',9,0,4,0],['German Odera',18,1,0,0],['James Andrews',9,0,4,0],['Jonathan Silvera',9,0,1,0],['Marcelo Mayor',5,1,0,0],['Martín Miranda',13,0,1,0],['Mathias Rampoldi',7,1,2,0],['Mathias Correa',17,2,0,0],['Matias Torena',20,1,3,1],['Maximiliano Martínez',3,0,1,0],['Mitchell Duarte',12,0,3,0],['Nelson Ramos',13,1,3,0],['Renzo Montalto',1,0,0,0],['Richard Vispo',21,10,0,0]]],
+[5,'Danubio','DAN','#111827','#ffffff',[['Alejandro Rodriguez',9,6,3,0],['Alejandro Pereira',8,0,1,0],['Alexander Delgado',16,16,1,1],['Andres Rodriguez',6,0,0,0],['Christian Gonzalez',3,1,0,0],['Cristian Teliz',9,1,0,0],['Diego Hernandez',10,2,4,0],['Dilson Rodriguez',16,0,3,3],['Douglas Nicola',7,0,1,2],['Fabricio Camejo',8,2,1,0],['Fabricio Ramirez',12,7,3,0],['Federico Heinz',0,0,0,0],['Hector Acuña',2,0,0,0],['Ismael Pintos',13,1,1,0],['Jonathan Velazquez',8,3,4,0],['Kevin Conde',11,0,4,3],['Lucas Gonzalez',15,0,5,1],['Maiko Silva',10,1,3,0],['Marcos Gomez',5,0,0,0],['Matias Gonzalez',14,9,3,2],['Maycol Alzueta',11,1,3,0],['Nicolas Machado',14,1,7,1],['Nicolas Fernandez',5,1,1,1],['Pablo Leites',10,0,0,0],['Quevin Machado',0,0,0,0],['Sebastian Pereira',13,6,0,0],['Yonathan Barboza',8,0,0,0]]],
+[6,'FC Calcio','CAL','#16a34a','#dc2626',[['Alejandro Garcia',7,0,1,0],['Christian Caravaca',6,0,1,0],['Cristian Luzardo',7,0,0,0],['Damian Ross',3,0,1,0],['Emiliano Pasheff',18,4,6,1],['Esteban Suarez',11,0,1,0],['Fabian Carrozzi',9,3,1,0],['Fabrizio Porcal',15,11,2,0],['Federico Baños',7,0,0,0],['Gonzalo Banega',18,2,1,0],['Guillermo González',18,0,0,0],['Jonatan Muniz',16,1,1,0],['Leonardo Garcia',17,5,4,1],['Luis Viana',10,5,2,0],['Marcelo Lopez',11,0,3,0],['Marcos Maidana',19,2,6,2],['Martín González',13,0,2,2],['Martin Olivera',3,0,0,0],['Martin Paz',4,1,2,0],['Matias Olivera',8,0,2,0],['Matias Costas',11,2,3,0],['Matias Cabezudo',1,1,0,0],['Matias Suarez',6,1,0,0],['Michel Guerra',10,1,0,0],['Nicolas Almará',14,0,3,0],['Nicolas Massia',18,4,9,1]]],
+[7,'Nipón FC','NIP','#1f2937','#ffffff',[['Alan Ruiz',16,1,4,0],['Alexis Garcia',15,4,1,0],['Alvaro Guardalopez',15,3,5,0],['Andrés Santullo',12,2,0,0],['Antony Quevedo',5,1,0,0],['Carlos Alaniz',2,0,0,0],['Carlos Nuñez',18,0,2,0],['Diego Huertas',19,5,2,0],['Federico Bustelo',5,2,0,0],['Fernando Ogando',13,0,1,0],['Gonzalo Rodriguez',18,3,3,0],['Gonzalo Ponzetti',15,13,0,0],['Guillermo Francisco',5,0,3,0],['Gusman Ibargoyen',18,6,5,1],['Ignacio Iriart',4,0,1,0],['Jean Umpierrez',19,0,2,1],['Jonathan Maimo',1,0,0,0],['Juan Varela',8,0,0,0],['Juan Seabra',20,0,4,0],['Mariano Rodriguez',4,0,0,0],['Martín Valdez',14,0,0,1],['Matías Guzmán',11,3,3,0],['Maximilano Sosa',0,0,0,0],['Nicolas Freitas',14,4,0,0],['Pablo Nattero',0,0,0,0],['Pablo Ramos',11,0,2,0],['Paulo Brun',15,0,4,1],['Rodrigo Solis',1,0,0,0],['Rodrigo Barreto',1,0,0,0],['Santiago Castillo',2,0,0,0],['Voller Ramos',2,0,0,0]]],
+[8,'Wallace F.C.','WAL','#0ea5e9','#1e3a8a',[['Agustin Souto',18,0,1,0],['Bruno Fusco',9,0,1,0],['Carlos Vazquez',15,0,2,1],['Diego Rivas',15,3,1,0],['Diego Belando',12,0,1,0],['Facundo Ponce',14,4,1,1],['Felix Forastier',20,2,2,0],['Gabriel Lopez',15,1,2,0],['Gonzalo Forastier',17,2,5,1],['Gonzalo Ramos',18,2,3,0],['Gonzalo Tubin',11,1,4,0],['Hernan Martinez',21,0,1,1],['Ismael Descalzi',3,0,0,0],['Ivan Candido',3,0,0,0],['Jonatan Cabral',16,0,1,0],['José Nieves',8,0,1,0],['Juan Elhordoy',0,0,0,0],['Julian Delagado',13,3,1,1],['Martin Acevedo',15,0,2,1],['Mateo Ipharraguerre',4,0,1,0],['Mateo Bruzzone',13,4,0,0],['Mathias Garcia',12,1,1,0],['Maximiliano Lerena',14,8,7,0],['Maximiliano Nicoletti',15,0,0,0],['Maximiliano Nicoletta',9,0,0,0],['Maximiliano Gonzalez',8,0,0,0],['Nicolas Rossiello',19,4,4,0],['Pablo Casas',11,0,4,0],['Rodrigo Hernandez',8,0,1,1],['Yhian Correa',5,0,0,0]]],
+[9,'Leyendas CF','LEY','#ec4899','#111827',[['Brian Suárez',17,0,2,0],['Carlos Gerez',19,0,2,1],['Claudio Videla',13,0,1,1],['Diego Nieto',19,0,3,0],['Diego Rocha',8,0,0,0],['Diego Vitabar',15,10,3,2],['Edgardo Novo',6,0,0,0],['Eduardo Torres',21,2,1,0],['Emanuel Fagundez',18,14,0,0],['Ezequiel Lopez',11,1,2,0],['Gabriel Asis',5,0,0,0],['Gastón Pascal',17,5,3,0],['Hector Almiron',11,3,3,0],['Jean Banowicz',12,1,1,2],['Jhonny Hernández',18,0,2,1],['Jorge Presa',20,1,6,1],['Matias Ferrari',15,0,1,0],['Matias Pascal',17,0,3,0],['Maximiliano Pereira',4,2,0,0],['Michael Geres',11,1,4,0],['Nicolas Donze',14,0,0,0],['Nicolas Dos Santos',12,0,1,0],['Pablo Gonzalez',2,0,0,0],['Pablo Espasandin',19,1,4,1],['Pablo Larramendy',7,0,1,0],['Sebastian Ricciardi',17,3,5,0],['Yonathan Rodríguez',21,0,3,0]]],
+[10,"Cristal Pala's",'CRI','#eab308','#ffffff',[['Alejandro Perez',18,0,3,0],['Andres Marmisolle',13,0,3,0],['Cesar Alvarez',3,0,1,0],['Claudio Camejo',15,13,4,0],['Cristhian Alvarez',14,2,0,0],['Cristhian Curbelo',16,1,2,0],['Denis Siri',17,0,1,1],['Diego Rodriguez',11,5,0,0],['Emiliano Costa',10,1,2,0],['Federico Cosia',13,3,0,0],['Federico Cabrera',15,0,4,1],['Gaston Belsteril',18,2,2,0],['Heber Rodriguez',1,0,0,0],['Jonathan Ferreira',5,1,0,0],['Martin Nuñez',9,2,2,1],['Matias Mendez',10,1,1,1],['Matias Vargas',21,0,3,0],['Mauricio Labanca',17,0,4,2],['Mauricio Gomez',15,1,0,0],['Maximiliano Vázquez',18,0,1,0],['Pablo Lobato',14,0,2,0],['Rodrigo Greno',18,0,4,0],['Rodrigo Modernel',10,0,0,0],['Sebastian Fourment',12,1,0,0]]],
+[11,'La Mesa Chica FC','LMC','#7c3aed','#f59e0b',[['Adrian Mederos',2,0,0,1],['Alejandro Quintana',2,0,1,1],['Alexis Lima',14,6,7,2],['Alvaro García',5,0,1,0],['Bruno Darias',21,6,3,0],['Carlos Galeano',20,0,1,0],['Fabian Orellano',20,0,5,1],['Fernando Santa Cruz',17,1,1,0],['Frank Bentancor',2,0,1,0],['Gerardo Silveira',18,0,6,0],['Guillermo Dartayete',17,0,0,0],['Gustavo Quintana',17,1,3,0],['Juan Echeverria',10,0,1,0],['Luis Pedriel',9,0,0,0],['Mariano Rivas',20,1,4,0],['Martín Acosta',19,1,7,0],['Mathias Sosa',19,2,3,0],['Mathias Arizaga',16,0,3,1],['Mathias Castro',10,0,0,0],['Matias Lima',15,13,0,0],['Matias Rivero',7,0,1,0],['Matias Vazquez',1,0,0,0],['Matías Alves',1,0,0,0],['Maximiliano Constenla',18,0,3,0],['Miguel Freire',15,1,1,0],['Miguel Mederos',1,0,0,0],['Milton Silva',10,0,0,0],['Nicolás Bruno',9,0,1,0],['Ruben Coliz',19,0,2,1],['Sebastian Scasso',14,1,0,0],['Willy Lobos',19,6,2,0]]],
+[12,'C.S. y C.D. Tokensen','TOK','#b45309','#f59e0b',[['Andrés Rodriguez',10,0,4,0],['Daniel Nievas',4,0,1,0],['Diego Parantelli',11,0,0,3],['Emiliano Roves',14,0,3,1],['Emilio Sarthou',14,2,5,1],['Esteban Cabara',4,1,1,0],['Felipe Garat',12,0,4,1],['Fernando Segovia',7,0,2,0],['Gabriel Carrique',3,0,0,1],['Gonzalo Canosa',9,1,2,0],['Gonzalo Palacios',3,1,0,0],['Iván Lazogue',6,0,0,0],['Javier Do Campo',17,0,0,0],['Joaquin Balbi',13,0,2,1],['Joaquín García',10,0,1,0],['Joaquín Garat',15,4,2,0],['Leandro Nuñez',4,0,0,0],['Matias Carriso',4,1,1,0],['Matias Balbi',15,0,1,0],['Matias Castro',6,0,0,0],['Nicolas Lopez',9,1,3,0],['Nicolas Rodriguez',9,6,1,1],['Nikolas Tzitzios',4,0,0,0],['Renzo Paladino',8,0,0,0],['Rodolfo Opazo',8,1,0,0],['Rodrigo Villazan',6,2,0,0],['Sebastián Haretche',7,0,1,1],['Valentin Alonso',14,6,4,0],['Victor Aspirot',10,4,1,0],['Víctor Frustaci',6,0,0,0]]],
+[13,'CSKA Kamchatka','CSK','#dc2626','#1e3a8a',[['Adrian Larrosa',14,1,5,0],['Alexander Torrens',1,0,0,0],['Alexis Lombardo',3,1,0,0],['Alfonso Contreras',21,2,0,0],['Andres Pacheco',9,0,1,0],['Ariel Fagundez',4,0,0,0],['Bruno Alario',1,0,1,0],['Bruno Rivero',8,4,0,0],['Carlos Bentancourt',2,0,0,0],['Carlos Cabrera',13,0,2,0],['Carlos Noble',2,1,1,0],['Christian Olivera',8,0,2,1],['Christian Borges',6,1,0,0],['Claudio Benedetti',4,0,0,0],['Cristian Almada',16,0,1,0],['Daniel Mendez',9,0,0,0],['Diego Lopez',15,6,1,0],['Fabricio Rodriguez',10,0,2,0],['Federico Gorozurreta',5,0,0,0],['Federico Rodriguez',12,0,0,1],['Gastón Ferreira',9,0,0,0],['Guillermo Umpierrez',8,0,0,0],['Gustavo Acosta',9,2,0,0],['Ignacio Rivero',6,0,1,0],['Jorge Romero',8,1,2,1],['Jorge Alfonzo',14,0,0,0],['Juan Saralegui',1,0,0,0],['Leandro Ron',8,0,2,0],['Luis Canavessi',1,1,0,0],['Maicol Martinez',17,0,0,0],['Marccello Sambucetti',15,6,0,1],['Mario Moyano',2,0,0,0],['Martin Severi',0,0,0,0],['Maximiliano Lara',3,1,1,0],['Maximiliano Cardozo',6,2,1,0],['Pablo Roig',13,2,1,2],['Pablo Olivera',16,2,4,2],['Pedro Dos Santos',4,0,1,0],['Pierre Notaroberto',3,1,1,0],['Rodrigo Felix',15,1,5,0],['Rodrigo Martinez',11,0,4,0],['Sebastian Mendieta',1,0,0,0],['Vladimir Torres',0,0,0,0]]],
+[14,'La Vieja Guardia','VIE','#1e3a8a','#94a3b8',[['Agustín Chávez',12,0,1,0],['Agustin Gutierrez',3,3,1,0],['Agustin Cornu',10,0,2,0],['Agustín Cirilli',13,1,0,0],['Aldo Bacigalupo',15,6,3,0],['Alfonso Cretenze',14,1,1,0],['Bruno Corcino',19,1,1,0],['Cristian Cornejo',14,1,2,0],['Diego Segovia',6,0,0,0],['Diego Errazola',19,18,3,0],['Fernando Camacho',8,0,0,0],['Fernando Rienzi',12,3,1,0],['German Sartori',18,2,4,1],['German Bello',19,0,1,0],['Gonzalo Salgado',13,0,1,0],['Ignacio Rial',17,1,3,0],['Joaquín Paradiso',17,2,5,1],['Jorge Errazola',2,0,0,0],['Juan Tafernaberry',12,1,2,0],['Juan Iade',15,0,1,0],['Juan Cajarville',1,0,0,0],['Juan De Baeremaecker',1,0,0,0],['Martin Puime',16,1,1,0],['Matias Reyes',9,0,0,0],['Matías Rodriguez',19,8,1,0],['Maximiliano Georgiadis',16,0,0,0],['Pablo Errazola',7,0,3,0],['Rodrigo Rial',4,1,0,0],['Sebastián Clara',12,0,2,0]]],
+[15,'Copetín F.C.','COP','#dc2626','#7f1d1d',[['Alan Sena',8,0,1,3],['Alejandro Morales',15,6,0,0],['Andrés Méndez',17,15,0,0],['Carlos Garay',18,0,0,1],['Diego Aloy',15,1,1,0],['Diego Beheraborde',12,0,2,1],['Diego De Los Santos',0,0,0,0],['Edgardo Fierro',1,0,0,0],['Federico Hauret',8,0,3,1],['Fernando Davila',19,0,4,0],['Gonzalo Zorrilla',9,1,2,0],['Gonzalo Fassanello',20,1,1,0],['Horacio Mata',6,0,0,0],['Ivan Gonzalez',19,1,4,0],['Jonathan Layes',17,3,0,0],['Jonathan Sosa',19,0,5,1],['Jonathan Ibañez',3,0,0,0],['Jose Sena',17,5,4,2],['Marcelo Fagian',19,2,2,0],['Mathias Padilla',19,0,1,0],['Maximiliano Montero',15,2,2,0],['Nelson Acevedo',6,0,0,0],['Nelson Alvez',9,0,1,0],['Pablo Rodriguez',8,0,0,0],['Sergio Rocha',14,0,5,3]]],
+[16,'Posos F.C.','POS','#3b82f6','#ffffff',[['Alexander Scanziani',9,0,0,0],['Andrés Elola',5,0,0,0],['Antonio Mercader',13,1,0,0],['Bruno Dellaventura',2,0,0,0],['Claudio Alvez',12,2,1,0],['Diego Peloche',2,0,0,0],['Diego Novas',3,0,0,0],['Eduardo Chiroian',21,0,2,0],['Fabrice Desmullier',4,0,1,0],['Federico Borges',11,1,2,0],['Federico Techeira',9,0,0,0],['Federico García',15,0,3,0],['Gastón Valerio',15,4,2,0],['Gastón Laurito',2,0,1,0],['Gonzalo Hohberg',15,0,1,0],['Gustavo Baracco',0,0,0,0],['Javier Barrios',3,0,1,0],['Javier Echeverría',16,0,2,0],['Juan Ferrari',11,0,1,0],['Juan Hohberg',13,0,5,0],['Juan Bailador',3,0,0,0],['Manuel Fernandez',13,3,0,0],['Mathias Farias',21,0,4,0],['Maxiliano Dántaz',17,1,2,0],['Maximiliano Stahl',16,0,1,0],['Maximiliano Nuñez',17,7,3,0],['Miguel Alarcón',17,0,4,0],['Nelson Cardona',18,1,0,0],['Nicolás Hohberg',15,3,3,0],['Nicolás Gaggioni',4,0,1,0],['Richard Dávila',1,0,0,0],['Rodrigo Peyraube',14,3,1,0],['Rodrigo Acosta',13,0,2,0],['Santiago Sacco',4,1,0,0],['Sebastián Gervaso',8,1,2,0]]],
+[17,'Bonsai F.C.','BON','#6366f1','#1e3a8a',[['Andres Arévalo',16,0,0,0],['Anthony Suarez',7,1,1,0],['Brandon Peralta',12,3,6,0],['Claudio Sanchez',14,3,3,0],['Daniel Sanchez',8,1,2,0],['Darwin Casuriaga',10,0,2,2],['Emiliano Linardi',17,3,2,0],['Fernando Olivera',10,0,0,0],['Gabriel Meléndez',3,0,0,0],['Gonzalo Varóna',17,3,5,0],['Gonzalo Martínez',11,0,1,0],['Joaquin Messano',16,0,3,1],['Jonathan Balbuena',1,0,0,0],['Jose Barrossi',1,0,0,0],['Juan Francisco',7,0,1,0],['Luis Camargo',3,0,0,0],['Marcelo Bentancor',8,0,0,0],['Marcelo Gonzalez',12,4,1,0],['Mario Fontoura',2,0,0,0],['Martín Braga',7,0,0,2],['Mathias Candia',14,2,0,0],['Maximiliano Martul',1,0,0,0],['Maximiliano Pereyra',1,0,0,0],['Nicolas Gutierrez',20,3,5,0],['Nicolás Rizzo',14,1,5,0],['Randy Rosa',17,1,2,0],['Rodrigo Martínez',16,0,3,0],['Santiago Jara',16,0,3,1],['Sebastián Betervide',6,0,0,0],['Sebastian Ramos',19,2,3,2]]],
+[18,'Fernetchela FC','FER','#f59e0b','#1e3a8a',[['Martin Mendez',20,2,7,0],['Alberto Velazquez',1,0,0,0],['Alberto Correa',7,0,0,0],['Alvaro Sande',13,6,0,0],['Brian Oreggioni',3,0,0,0],['Claudio Mora',0,0,0,0],['Diego Melgarejo',6,0,0,0],['Diego Garcia',13,0,1,0],['Ernesto Ramos',4,0,1,0],['Fabian Rocha',2,0,0,0],['Gabriel Bigatti',5,0,1,0],['German Perdomo',0,0,0,0],['Gonzalo Gonzalez',12,1,1,1],['Gregory Turren',6,0,0,0],['Guillermo Dominguez',3,0,1,0],['Gustavo Posada',16,0,1,0],['Ignacio Gonzalez',17,0,3,1],['Jairo Rodriguez',3,0,0,0],['Jonathan Acuña',6,0,2,2],['José Meriles',9,0,1,0],['José Tuana',11,1,0,0],['Kevin Antunez',4,1,1,0],['Leonardo Abelenda',11,2,1,0],['Luis Rubi',10,0,3,0],['Manuel Galain',7,0,0,0],['Marcelo Gonzalez',18,0,2,0],['Martin Garcia',4,0,0,0],['Martín De Los Santos',17,2,6,2],['Mathias Pallas',17,0,1,0],['Matias Rodriguez',5,1,2,0],['Matias Menezes',3,0,3,0],['Maximiliano Guella',14,1,0,0],['Nicolas Benitez',9,1,4,0],['Nicolas Rodriguez',8,0,0,1],['Oscar Bobadilla',21,1,4,0],['Pablo Mora',18,0,0,1],['Ramón Amestoy',20,0,1,0],['Rodney Persel',11,3,3,1],['Rodrigo Añon',11,1,1,0],['Sebastian Iriarte',0,0,0,0]]],
+[19,'Malvin 03','MAL','#facc15','#1e3a8a',[['Agustin Tinetti',9,1,1,0],['Brandon Garcia',11,0,1,0],['Cristian Celiz',12,2,1,0],['Dan Sklofsky',8,1,0,0],['Daniel Leites',17,0,2,0],['Diego Judik',6,0,0,1],['Eber Araujo',0,0,0,0],['Eduardo Pereyra',6,0,0,0],['Federico Cabrera',13,1,3,1],['Fernando Martinez',15,0,1,1],['Gaston Amaral',0,0,0,0],['Leandro Lerena',9,0,1,0],['Luis Melgarejo',2,0,0,0],['Martin Carbone',18,4,3,1],['Mathias Lopez',6,2,1,0],['Mathias Rodriguez',1,0,0,0],['Mathias Rios',2,0,1,0],['Mathias Garcia',8,1,1,0],['Mauricio Martinez',15,0,3,1],['Mauro De Los Santos',13,2,4,0],['Maximiliano Burgueño',2,0,0,0],['Michel Magallanes',9,2,2,0],['Nicolas Perez',2,0,0,0],['Pablo Martinez',18,6,3,0],['Richard Celiz',16,2,4,0],['Rodrigo Lorenzo',10,0,5,0],['Santiago Benapres',7,0,0,0]]]
+];
+
+/* ====== PROCESAMIENTO: asignar posiciones y calcular OVR ====== */
+function processTeams(){
+  return RAW.map(([id,name,short,c1,c2,players])=>{
+    // Calcular OVR para cada jugador
+    const processed=players.map(([n,pj,g,a,r])=>{
+      let ovr=60;
+      if(pj>0){
+        const gpg=g/pj, apg=a/pj;
+        ovr+=gpg*8+apg*6+(pj/20)*5-(r/pj)*10;
+      }
+      ovr=Math.max(55,Math.min(95,Math.round(ovr)));
+      return {name:n,pj,g,a,r,ovr,pos:null};
+    });
+    // Ordenar por OVR descendente
+    processed.sort((a,b)=>b.ovr-a.ovr);
+    // Asignar posiciones: top 4 DEL, siguiente 6 VOL, siguiente 6 DEF, resto ARQ
+    const n=processed.length;
+    const nDel=Math.min(4,Math.floor(n*.22));
+    const nVol=Math.min(6,Math.floor(n*.33));
+    const nDef=Math.min(6,Math.floor(n*.33));
+    for(let i=0;i<nDel;i++) processed[i].pos='DEL';
+    for(let i=nDel;i<nDel+nVol;i++) processed[i].pos='VOL';
+    for(let i=nDel+nVol;i<nDel+nVol+nDef;i++) processed[i].pos='DEF';
+    for(let i=nDel+nVol+nDef;i<n;i++) processed[i].pos='ARQ';
+    // Asegurar al menos 2 ARQ
+    let arqCount=processed.filter(p=>p.pos==='ARQ').length;
+    if(arqCount<2){
+      // Convertir los últimos DEF en ARQ
+      for(let i=nDel+nVol+nDef-1;i>=0&&arqCount<2;i--){
+        if(processed[i].pos==='DEF'){processed[i].pos='ARQ';arqCount++;}
+      }
+    }
+    return {id,name,short,c1,c2,players:processed};
+  });
+}
+const TEAMS=processTeams();
+
+/* ====== ESTADO DEL JUEGO ====== */
+let G=null;
+const KEY='lmcManager_v2';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
+
+/* Fixture round-robin para N equipos */
+function makeFixture(n){
+  const ids=[...Array(n).keys()];
+  const rounds=[];
+  for(let r=0;r<n-1;r++){
+    const arr=ids.slice();
+    if(r>0){const x=arr.splice(1,1)[0];arr.push(x);}
+    const matches=[];
+    for(let i=0;i<Math.floor(n/2);i++) matches.push([arr[i],arr[n-1-i]]);
+    if(n%2===1) matches.push([arr[n-1],-1]); // bye
+    rounds.push(matches);
+  }
+  return rounds;
+}
+
+/* Calcular OVR promedio del 11 */
+function avgOvr(team, lineup){
+  const ps=lineup.map(i=>team.players[i]);
+  return ps.reduce((s,p)=>s+p.ovr,0)/ps.length;
+}
+
+/* Simular partido con Poisson */
+function poisson(l){
+  const L=Math.exp(-l);let k=0,p=1;
+  do{k++;p*=Math.random()}while(p>L);
+  return k-1;
+}
+
+function simMatch(hTeam,hLineup,aTeam,aLineup){
+  const hOvr=avgOvr(hTeam,hLineup);
+  const aOvr=avgOvr(aTeam,aLineup);
+  // Lambda de goles basado en diferencia de OVR
+  let lh=Math.max(0.3,1.2+(hOvr-aOvr)/20+Math.random()*.4);
+  let la=Math.max(0.3,1.0+(aOvr-hOvr)/20+Math.random()*.4);
+  const hg=poisson(lh), ag=poisson(la);
+  // Generar eventos
+  const events=[];
+  const hScorers=hTeam.players.filter((p,i)=>hLineup.includes(i)&&(p.pos==='DEL'||p.pos==='VOL'));
+  const aScorers=aTeam.players.filter((p,i)=>aLineup.includes(i)&&(p.pos==='DEL'||p.pos==='VOL'));
+  for(let i=0;i<hg;i++){
+    const s=hScorers[Math.floor(Math.random()*hScorers.length)];
+    events.push({min:1+Math.floor(Math.random()*90),team:hTeam.id,txt:'¡GOL de '+hTeam.short+'! '+s.name});
+  }
+  for(let i=0;i<ag;i++){
+    const s=aScorers[Math.floor(Math.random()*aScorers.length)];
+    events.push({min:1+Math.floor(Math.random()*90),team:aTeam.id,txt:'¡GOL de '+aTeam.short+'! '+s.name});
+  }
+  events.sort((a,b)=>a.min-b.min);
+  return {hg,ag,events};
+}
+
+/* Aplicar resultado a la tabla */
+function applyResult(h,a,hg,ag){
+  if(!G.table[h]) G.table[h]={j:0,g:0,gc:0,pts:0};
+  if(!G.table[a]) G.table[a]={j:0,g:0,gc:0,pts:0};
+  G.table[h].j++;G.table[a].j++;
+  G.table[h].g+=hg;G.table[a].g+=ag;
+  G.table[h].gc+=ag;G.table[a].gc+=hg;
+  if(hg>ag) G.table[h].pts+=3;
+  else if(ag>hg) G.table[a].pts+=3;
+  else{G.table[h].pts++;G.table[a].pts++;}
+}
+
+/* ====== INICIO DE JUEGO ====== */
+function newGame(tid){
+  G={
+    teamId:tid,
+    fecha:0,
+    phase:'liga',
+    fixture:makeFixture(TEAMS.length),
+    table:{},
+    lineup:defaultLineup(tid),
+    cup:null
+  };
+  TEAMS.forEach(t=>G.table[t.id]={j:0,g:0,gc:0,pts:0});
+  save();
+  show('v-dash');
+  renderDash();
+}
+
+function defaultLineup(tid){
+  const team=TEAMS[tid];
+  const arq=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='ARQ').sort((a,b)=>b.p.ovr-a.p.ovr);
+  const def=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='DEF').sort((a,b)=>b.p.ovr-a.p.ovr);
+  const vol=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='VOL').sort((a,b)=>b.p.ovr-a.p.ovr);
+  const del=team.players.map((p,i)=>({p,i})).filter(o=>o.p.pos==='DEL').sort((a,b)=>b.p.ovr-a.p.ovr);
+  const lineup=[];
+  if(arq.length>0) lineup.push(arq[0].i);
+  for(let i=0;i<Math.min(4,def.length);i++) lineup.push(def[i].i);
+  for(let i=0;i<Math.min(4,vol.length);i++) lineup.push(vol[i].i);
+  for(let i=0;i<Math.min(3,del.length);i++) lineup.push(del[i].i);
+  // Completar hasta 11
+  const rest=team.players.map((p,i)=>({p,i})).filter(o=>!lineup.includes(o.i)).sort((a,b)=>b.p.ovr-a.p.ovr);
+  while(lineup.length<11&&rest.length>0) lineup.push(rest.shift().i);
+  return lineup;
+}
+
+/* ====== VISTAS ====== */
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderTeams(){
+  const el=document.getElementById('teams');
+  el.innerHTML='';
+  TEAMS.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='card team-sel';
+    d.innerHTML='<div class="badge" style="background:'+t.c1+';color:'+(t.c1==='#ffffff'?'#022c22':'#fff')+'">'+t.short+'</div><div style="flex:1;font-weight:800">'+t.name+'</div><div style="color:var(--g);font-weight:900">→</div>';
+    d.onclick=()=>newGame(t.id);
+    el.appendChild(d);
+  });
+}
+
+function renderDash(){
+  const t=TEAMS[G.teamId];
+  document.getElementById('d-name').textContent=t.name;
+  const ordered=getOrdered();
+  const pos=ordered.findIndex(x=>x.id===G.teamId)+1;
+  document.getElementById('d-pos').textContent=pos+'°';
+  document.getElementById('d-pts').textContent=G.table[G.teamId]?.pts||0;
+  document.getElementById('d-f').textContent=G.phase==='cup'?'Copa':(G.fecha+1)+'/'+G.fixture.length;
+  const nx=document.getElementById('d-next');
+  if(G.phase==='liga'){
+    const round=G.fixture[G.fecha];
+    const m=round?round.find(x=>x.includes(G.teamId)):[G.teamId,-1];
+    const opp=m[0]===G.teamId?m[1]:m[0];
+    nx.textContent=opp>=0?('Próximo: vs '+TEAMS[opp].name+(m[0]===G.teamId?' (Local)':' (Visita)')):'Sin partido';
+    document.getElementById('btn-play').style.display='block';
+    document.getElementById('phase-note').textContent='Fase regular: '+G.fixture.length+' fechas. Top 6→Oro, 7-12→Plata, 13-19→Bronce.';
+  }else if(G.phase==='cup'){
+    nx.textContent='Copa de '+G.cup.name+' · Ronda '+(G.cup.round+1);
+    document.getElementById('btn-play').style.display='none';
+    document.getElementById('phase-note').textContent='Estás en la Copa de '+G.cup.name+'.';
+  }else{
+    nx.textContent='';
+    document.getElementById('btn-play').style.display='none';
+    document.getElementById('phase-note').textContent='Temporada terminada.';
+  }
+  renderTable();
+}
+
+function getOrdered(){
+  return TEAMS.slice().sort((a,b)=>{
+    const ta=G.table[a.id]||{pts:0,g:0,gc:0};
+    const tb=G.table[b.id]||{pts:0,g:0,gc:0};
+    if(tb.pts!==ta.pts) return tb.pts-ta.pts;
+    const db=tb.g-tb.gc, da=ta.g-ta.gc;
+    if(db!==da) return db-da;
+    return tb.g-ta.g;
+  });
+}
+
+function renderTable(){
+  const el=document.getElementById('table');
+  const ordered=getOrdered();
+  let html='<div class="th"><span>Equipo</span><span>PJ</span><span>GF</span><span>GC</span><span>Dif</span><span>Pts</span></div>';
+  ordered.forEach((t,i)=>{
+    const s=G.table[t.id]||{j:0,g:0,gc:0,pts:0};
+    const isMe=t.id===G.teamId;
+    html+='<div class="tr'+(isMe?' me':'')+'"><span>'+(i+1)+'. '+t.name+'</span><span>'+s.j+'</span><span>'+s.g+'</span><span>'+s.gc+'</span><span>'+(s.g-s.gc)+'</span><span><b>'+s.pts+'</b></span></div>';
+  });
+  el.innerHTML=html;
+}
+
+/* ====== PARTIDO ====== */
+function goSquad(){
+  show('v-squad');
+  renderSquad();
+}
+
+function renderSquad(){
+  const team=TEAMS[G.teamId];
+  const el=document.getElementById('squad');
+  el.innerHTML='';
+  // Ordenar: titulares primero, luego por posición y OVR
+  const sorted=team.players.map((p,i)=>({p,i})).sort((a,b)=>{
+    const aTit=G.lineup.includes(a.i)?1:0;
+    const bTit=G.lineup.includes(b.i)?1:0;
+    if(bTit!==aTit) return bTit-aTit;
+    const posOrder={ARQ:0,DEF:1,VOL:2,DEL:3};
+    if(posOrder[a.p.pos]!==posOrder[b.p.pos]) return posOrder[a.p.pos]-posOrder[b.p.pos];
+    return b.p.ovr-a.p.ovr;
+  });
+  sorted.forEach(({p,i})=>{
+    const isTit=G.lineup.includes(i);
+    const d=document.createElement('div');
+    d.className='prow'+(isTit?' tit':'');
+    d.innerHTML='<div class="pinfo"><div class="pname">'+p.name+'</div><div class="ppos">'+p.pos+' · OVR '+p.ovr+'</div></div><div class="pst '+(isTit?'t':'b')+'">'+(isTit?'TIT':'BANCO')+'</div>';
+    d.onclick=()=>togglePlayer(i);
+    el.appendChild(d);
+  });
+  updateLineupCount();
+}
+
+function togglePlayer(i){
+  const idx=G.lineup.indexOf(i);
+  if(idx>=0){
+    G.lineup.splice(idx,1);
+  }else{
+    if(G.lineup.length>=11) return;
+    G.lineup.push(i);
+  }
+  save();
+  renderSquad();
+}
+
+function updateLineupCount(){
+  const n=G.lineup.length;
+  const hasArq=G.lineup.some(i=>TEAMS[G.teamId].players[i].pos==='ARQ');
+  document.getElementById('lineup-count').textContent=n+' / 11 titulares'+(hasArq?' ✓':' (necesitás 1 ARQ)');
+  document.getElementById('btn-match').disabled=n!==11||!hasArq;
+}
+
+function startMatch(){
+  const round=G.fixture[G.fecha];
+  const myIdx=round.findIndex(m=>m.includes(G.teamId));
+  if(myIdx<0){
+    // Bye
+    G.fecha++;
+    simOthers(-1);
+    save();
+    if(G.fecha>=G.fixture.length){startCup();return;}
+    show('v-dash');renderDash();
+    return;
+  }
+  const [h,a]=round[myIdx];
+  const userHome=h===G.teamId;
+  const opp=userHome?a:h;
+  const hLineup=userHome?G.lineup:defaultLineup(h);
+  const aLineup=userHome?defaultLineup(a):G.lineup;
+  const result=simMatch(TEAMS[h],hLineup,TEAMS[a],aLineup);
+  applyResult(h,a,result.hg,result.ag);
+  // Simular otros partidos
+  simOthers(myIdx);
+  G.fecha++;
+  G._last={h,a,result,userHome};
+  save();
+  showMatchView();
+}
+
+function simOthers(excludeIdx){
+  const round=G.fixture[G.fecha];
+  for(let i=0;i<round.length;i++){
+    if(i===excludeIdx) continue;
+    const [h,a]=round[i];
+    if(h<0||a<0) continue;
+    const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
+    applyResult(h,a,result.hg,result.ag);
+  }
+}
+
+function showMatchView(){
+  const {h,a,result,userHome}=G._last;
+  document.getElementById('m-title').textContent='Fecha '+(G.fecha)+' · Liga';
+  document.getElementById('m-h').textContent=TEAMS[h].name;
+  document.getElementById('m-a').textContent=TEAMS[a].name;
+  document.getElementById('m-sh').textContent=result.hg;
+  document.getElementById('m-sa').textContent=result.ag;
+  const log=document.getElementById('m-log');
+  log.innerHTML='<div class="le"><span class="mn">0\'</span> Arranca el partido.</div>';
+  result.events.forEach(e=>{
+    const d=document.createElement('div');
+    d.className='le goal';
+    d.innerHTML='<span class="mn">'+e.min+'\'</span>'+e.txt;
+    log.appendChild(d);
+  });
+  const fin=document.createElement('div');
+  fin.className='le';
+  fin.innerHTML='<span class="mn">90\'</span> ¡Final del partido!';
+  log.appendChild(fin);
+  document.getElementById('m-next').style.display='block';
+  log.scrollTop=log.scrollHeight;
+}
+
+function afterMatch(){
+  if(G.fecha>=G.fixture.length){
+    startCup();
+    return;
+  }
+  show('v-dash');
+  renderDash();
+}
+
+function simAll(){
+  const round=G.fixture[G.fecha];
+  for(let i=0;i<round.length;i++){
+    const [h,a]=round[i];
+    if(h<0||a<0) continue;
+    const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
+    applyResult(h,a,result.hg,result.ag);
+  }
+  G.fecha++;
+  save();
+  if(G.fecha>=G.fixture.length){
+    startCup();
+    return;
+  }
+  show('v-dash');
+  renderDash();
+}
+
+/* ====== COPAS ====== */
+function startCup(){
+  const ordered=getOrdered();
+  const myPos=ordered.findIndex(x=>x.id===G.teamId)+1;
+  let cupName, cupTeams;
+  if(myPos<=6){
+    cupName='Oro';
+    cupTeams=ordered.slice(0,6).map(t=>t.id);
+  }else if(myPos<=12){
+    cupName='Plata';
+    cupTeams=ordered.slice(6,12).map(t=>t.id);
+  }else{
+    cupName='Bronce';
+    cupTeams=ordered.slice(12,19).map(t=>t.id);
+  }
+  // Armar bracket: cuartos de final (6 equipos = 2 bye + 4 partidos)
+  // Simplificado: todos juegan cuartos, los 2 mejores tienen bye
+  const bracket=[];
+  if(cupTeams.length===6){
+    // 1 vs 6, 2 vs 5, 3 vs 4 (todos juegan)
+    bracket.push([cupTeams[0],cupTeams[5]]);
+    bracket.push([cupTeams[1],cupTeams[4]]);
+    bracket.push([cupTeams[2],cupTeams[3]]);
+  }else if(cupTeams.length===7){
+    bracket.push([cupTeams[0],cupTeams[6]]);
+    bracket.push([cupTeams[1],cupTeams[5]]);
+    bracket.push([cupTeams[2],cupTeams[4]]);
+    // cupTeams[3] tiene bye
+  }else{
+    // 8 equipos
+    bracket.push([cupTeams[0],cupTeams[7]]);
+    bracket.push([cupTeams[1],cupTeams[6]]);
+    bracket.push([cupTeams[2],cupTeams[5]]);
+    bracket.push([cupTeams[3],cupTeams[4]]);
+  }
+  G.phase='cup';
+  G.cup={name:cupName,teams:cupTeams,round:0,bracket,winners:[]};
+  save();
+  playCupRound();
+}
+
+function playCupRound(){
+  const c=G.cup;
+  const matches=c.bracket;
+  const myIdx=matches.findIndex(m=>m.includes(G.teamId));
+  const results=[];
+  for(let i=0;i<matches.length;i++){
+    const [h,a]=matches[i];
+    if(i===myIdx){
+      // Partido del usuario
+      const userHome=h===G.teamId;
+      const hLineup=userHome?G.lineup:defaultLineup(h);
+      const aLineup=userHome?defaultLineup(a):G.lineup;
+      const result=simMatch(TEAMS[h],hLineup,TEAMS[a],aLineup);
+      applyResult(h,a,result.hg,result.ag);
+      results.push({h,a,hg:result.hg,ag:result.ag});
+      G._last={h,a,result,userHome};
+    }else{
+      const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
+      applyResult(h,a,result.hg,result.ag);
+      results.push({h,a,hg:result.hg,ag:result.ag});
+    }
+  }
+  save();
+  if(myIdx>=0){
+    showMatchView();
+    document.getElementById('m-title').textContent='Copa de '+c.name+' · '+(c.round===0?'Cuartos':c.round===1?'Semifinal':'Final');
+  }else{
+    // Avanzar ronda
+    const winners=results.map(r=>r.hg>r.ag?r.h:(r.hg===r.ag?r.h:r.a));
+    advanceCup(winners);
+  }
+}
+
+function advanceCup(winners){
+  const c=G.cup;
+  if(winners.length===1){
+    // Campeón
+    G.phase='done';
+    save();
+    showFinal(winners[0]);
+    return;
+  }
+  // Armar siguiente ronda
+  const nextBracket=[];
+  for(let i=0;i<winners.length;i+=2){
+    if(i+1<winners.length){
+      nextBracket.push([winners[i],winners[i+1]]);
+    }else{
+      nextBracket.push([winners[i],-1]); // bye
+    }
+  }
+  c.bracket=nextBracket;
+  c.round++;
+  save();
+  playCupRound();
+}
+
+function showFinal(winner){
+  document.getElementById('f-emoji').textContent=G.cup.name==='Oro'?'🏆':G.cup.name==='Plata'?'🥈':'🥉';
+  document.getElementById('f-title').textContent='Campeón Copa de '+G.cup.name;
+  document.getElementById('f-sub').textContent='Ganó: '+TEAMS[winner].name+(winner===G.teamId?' · ¡FELICITACIONES, DT!':'');
+  show('v-final');
+}
+
+function resetGame(){
+  if(confirm('¿Reiniciar temporada? Se perderá el progreso actual.')){
+    G=null;
+    localStorage.removeItem(KEY);
+    show('v-select');
+    renderTeams();
+  }
+}
+
+/* ====== INICIO ====== */
+const saved=load();
+if(saved){
+  G=saved;
+  if(G.phase==='liga'){show('v-dash');renderDash();}
+  else if(G.phase==='cup'){playCupRound();}
+  else if(G.phase==='done'){showFinal(G.cup?.winners?.[0]||G.teamId);}
+}else{
+  show('v-select');
+  renderTeams();
+}
+</script>
+</body>
+</html>
