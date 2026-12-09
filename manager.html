@@ -93,8 +93,6 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 </main>
 
 <script>
-/* ====== DATOS: 19 equipos reales de Liga MVD con planteles ====== */
-/* Formato: [id, nombre, corto, color1, color2, [[nombre, PJ, goles, asist, rojas], ...]] */
 const RAW=[
 [1,'Artesanal F.C.','ART','#84cc16','#0a0a0a',[['Adrian Alvarez',6,0,1,0],['Alex Mora',17,0,1,0],['Alfonso Montiel',9,1,1,0],['Andres Gonzalez',6,0,0,0],['Cristopher Rodriguez',2,0,0,0],['Diego González',18,27,3,0],['Diego Olaso',1,0,0,0],['Elbio Alvarez',2,1,0,0],['Fabian Olivera',6,0,1,0],['Federico Sellanes',15,2,1,0],['Federico Suarez',11,0,1,0],['Fernando Garcia',18,1,7,0],['Fernando Vigorito',18,0,6,0],['Fernando Granda',8,0,2,0],['Gonzalo Turrion',19,0,0,0],['Gonzalo Bach',18,30,4,0],['Guillermo Appelt',14,1,2,0],['Héctor Olivera',6,0,1,0],['Ignacio Bentancor',19,0,0,0],['Jonathan Lago',9,0,3,0],['Juan Pablo Paz',1,2,1,0],['Martín Straneo',16,4,2,0],['Martin Garcia',12,1,3,0],['Mathias Diaz',11,1,2,0],['Matias Nuñez',1,1,1,0],['Matias Fernández',7,3,1,0],['Mauricio Lemos',7,0,1,0],['Nicolás Montes',16,3,4,0],['Santiago Garcia',15,1,1,0],['Walter Valenti',15,0,2,0],['Wanderson Silveira',19,2,3,0]]],
 [2,'Torrente','TOR','#ef4444','#7f1d1d',[['Alex Fernandez',20,10,2,0],['Alexander Sanchez',1,0,0,0],['Alvaro Brun',2,0,1,0],['Andres Cacharron',2,1,0,0],['Bruno Berro',3,0,0,0],['Carlos Martinez',7,3,1,0],['Christian Pricoli',11,14,1,0],['Christian Silva',12,2,1,0],['Diego Sellanes',18,0,5,0],['Esteban Gomez',17,3,2,0],['Facundo Molina',4,1,1,0],['Federico Ortega',18,1,4,0],['Federico Suárez',7,1,1,0],['Fernando Sellanes',5,0,0,0],['Fernando Alvarez',19,6,9,2],['Fernando Suarez',16,8,5,2],['Gaston Nieves',20,0,6,0],['Gonzalo Olivera',16,2,1,1],['Gonzalo Dominguez',1,0,0,0],['Joaquín Duarte',16,2,2,0],['Jonathan Olid',10,3,2,0],['Juan Manuel Rodriguez',17,8,1,0],['Luciano Porley',8,0,2,0],['Mathias Marchisio',6,0,0,0],['Matias Aldacor',15,0,1,0],['Matias Gelpes',1,0,0,0],['Pablo Conde',7,3,2,0],['Pablo Alvarez',20,0,4,0],['Santiago Tammaro',2,0,0,0],['Xavier Paez',8,7,0,0]]],
@@ -117,10 +115,8 @@ const RAW=[
 [19,'Malvin 03','MAL','#facc15','#1e3a8a',[['Agustin Tinetti',9,1,1,0],['Brandon Garcia',11,0,1,0],['Cristian Celiz',12,2,1,0],['Dan Sklofsky',8,1,0,0],['Daniel Leites',17,0,2,0],['Diego Judik',6,0,0,1],['Eber Araujo',0,0,0,0],['Eduardo Pereyra',6,0,0,0],['Federico Cabrera',13,1,3,1],['Fernando Martinez',15,0,1,1],['Gaston Amaral',0,0,0,0],['Leandro Lerena',9,0,1,0],['Luis Melgarejo',2,0,0,0],['Martin Carbone',18,4,3,1],['Mathias Lopez',6,2,1,0],['Mathias Rodriguez',1,0,0,0],['Mathias Rios',2,0,1,0],['Mathias Garcia',8,1,1,0],['Mauricio Martinez',15,0,3,1],['Mauro De Los Santos',13,2,4,0],['Maximiliano Burgueño',2,0,0,0],['Michel Magallanes',9,2,2,0],['Nicolas Perez',2,0,0,0],['Pablo Martinez',18,6,3,0],['Richard Celiz',16,2,4,0],['Rodrigo Lorenzo',10,0,5,0],['Santiago Benapres',7,0,0,0]]]
 ];
 
-/* ====== PROCESAMIENTO: asignar posiciones y calcular OVR ====== */
 function processTeams(){
   return RAW.map(([id,name,short,c1,c2,players])=>{
-    // Calcular OVR para cada jugador
     const processed=players.map(([n,pj,g,a,r])=>{
       let ovr=60;
       if(pj>0){
@@ -130,9 +126,7 @@ function processTeams(){
       ovr=Math.max(55,Math.min(95,Math.round(ovr)));
       return {name:n,pj,g,a,r,ovr,pos:null};
     });
-    // Ordenar por OVR descendente
     processed.sort((a,b)=>b.ovr-a.ovr);
-    // Asignar posiciones: top 4 DEL, siguiente 6 VOL, siguiente 6 DEF, resto ARQ
     const n=processed.length;
     const nDel=Math.min(4,Math.floor(n*.22));
     const nVol=Math.min(6,Math.floor(n*.33));
@@ -141,10 +135,8 @@ function processTeams(){
     for(let i=nDel;i<nDel+nVol;i++) processed[i].pos='VOL';
     for(let i=nDel+nVol;i<nDel+nVol+nDef;i++) processed[i].pos='DEF';
     for(let i=nDel+nVol+nDef;i<n;i++) processed[i].pos='ARQ';
-    // Asegurar al menos 2 ARQ
     let arqCount=processed.filter(p=>p.pos==='ARQ').length;
     if(arqCount<2){
-      // Convertir los últimos DEF en ARQ
       for(let i=nDel+nVol+nDef-1;i>=0&&arqCount<2;i--){
         if(processed[i].pos==='DEF'){processed[i].pos='ARQ';arqCount++;}
       }
@@ -154,13 +146,11 @@ function processTeams(){
 }
 const TEAMS=processTeams();
 
-/* ====== ESTADO DEL JUEGO ====== */
 let G=null;
 const KEY='lmcManager_v2';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
-/* Fixture round-robin para N equipos */
 function makeFixture(n){
   const ids=[...Array(n).keys()];
   const rounds=[];
@@ -169,19 +159,17 @@ function makeFixture(n){
     if(r>0){const x=arr.splice(1,1)[0];arr.push(x);}
     const matches=[];
     for(let i=0;i<Math.floor(n/2);i++) matches.push([arr[i],arr[n-1-i]]);
-    if(n%2===1) matches.push([arr[n-1],-1]); // bye
+    if(n%2===1) matches.push([arr[n-1],-1]);
     rounds.push(matches);
   }
   return rounds;
 }
 
-/* Calcular OVR promedio del 11 */
 function avgOvr(team, lineup){
   const ps=lineup.map(i=>team.players[i]);
   return ps.reduce((s,p)=>s+p.ovr,0)/ps.length;
 }
 
-/* Simular partido con Poisson */
 function poisson(l){
   const L=Math.exp(-l);let k=0,p=1;
   do{k++;p*=Math.random()}while(p>L);
@@ -191,11 +179,9 @@ function poisson(l){
 function simMatch(hTeam,hLineup,aTeam,aLineup){
   const hOvr=avgOvr(hTeam,hLineup);
   const aOvr=avgOvr(aTeam,aLineup);
-  // Lambda de goles basado en diferencia de OVR
   let lh=Math.max(0.3,1.2+(hOvr-aOvr)/20+Math.random()*.4);
   let la=Math.max(0.3,1.0+(aOvr-hOvr)/20+Math.random()*.4);
   const hg=poisson(lh), ag=poisson(la);
-  // Generar eventos
   const events=[];
   const hScorers=hTeam.players.filter((p,i)=>hLineup.includes(i)&&(p.pos==='DEL'||p.pos==='VOL'));
   const aScorers=aTeam.players.filter((p,i)=>aLineup.includes(i)&&(p.pos==='DEL'||p.pos==='VOL'));
@@ -211,7 +197,6 @@ function simMatch(hTeam,hLineup,aTeam,aLineup){
   return {hg,ag,events};
 }
 
-/* Aplicar resultado a la tabla */
 function applyResult(h,a,hg,ag){
   if(!G.table[h]) G.table[h]={j:0,g:0,gc:0,pts:0};
   if(!G.table[a]) G.table[a]={j:0,g:0,gc:0,pts:0};
@@ -223,21 +208,10 @@ function applyResult(h,a,hg,ag){
   else{G.table[h].pts++;G.table[a].pts++;}
 }
 
-/* ====== INICIO DE JUEGO ====== */
 function newGame(tid){
-  G={
-    teamId:tid,
-    fecha:0,
-    phase:'liga',
-    fixture:makeFixture(TEAMS.length),
-    table:{},
-    lineup:defaultLineup(tid),
-    cup:null
-  };
+  G={teamId:tid,fecha:0,phase:'liga',fixture:makeFixture(TEAMS.length),table:{},lineup:defaultLineup(tid),cup:null};
   TEAMS.forEach(t=>G.table[t.id]={j:0,g:0,gc:0,pts:0});
-  save();
-  show('v-dash');
-  renderDash();
+  save();show('v-dash');renderDash();
 }
 
 function defaultLineup(tid){
@@ -251,13 +225,11 @@ function defaultLineup(tid){
   for(let i=0;i<Math.min(4,def.length);i++) lineup.push(def[i].i);
   for(let i=0;i<Math.min(4,vol.length);i++) lineup.push(vol[i].i);
   for(let i=0;i<Math.min(3,del.length);i++) lineup.push(del[i].i);
-  // Completar hasta 11
   const rest=team.players.map((p,i)=>({p,i})).filter(o=>!lineup.includes(o.i)).sort((a,b)=>b.p.ovr-a.p.ovr);
   while(lineup.length<11&&rest.length>0) lineup.push(rest.shift().i);
   return lineup;
 }
 
-/* ====== VISTAS ====== */
 function show(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -265,14 +237,11 @@ function show(id){
 }
 
 function renderTeams(){
-  const el=document.getElementById('teams');
-  el.innerHTML='';
+  const el=document.getElementById('teams');el.innerHTML='';
   TEAMS.forEach(t=>{
-    const d=document.createElement('div');
-    d.className='card team-sel';
+    const d=document.createElement('div');d.className='card team-sel';
     d.innerHTML='<div class="badge" style="background:'+t.c1+';color:'+(t.c1==='#ffffff'?'#022c22':'#fff')+'">'+t.short+'</div><div style="flex:1;font-weight:800">'+t.name+'</div><div style="color:var(--g);font-weight:900">→</div>';
-    d.onclick=()=>newGame(t.id);
-    el.appendChild(d);
+    d.onclick=()=>newGame(t.id);el.appendChild(d);
   });
 }
 
@@ -297,8 +266,7 @@ function renderDash(){
     document.getElementById('btn-play').style.display='none';
     document.getElementById('phase-note').textContent='Estás en la Copa de '+G.cup.name+'.';
   }else{
-    nx.textContent='';
-    document.getElementById('btn-play').style.display='none';
+    nx.textContent='';document.getElementById('btn-play').style.display='none';
     document.getElementById('phase-note').textContent='Temporada terminada.';
   }
   renderTable();
@@ -327,17 +295,11 @@ function renderTable(){
   el.innerHTML=html;
 }
 
-/* ====== PARTIDO ====== */
-function goSquad(){
-  show('v-squad');
-  renderSquad();
-}
+function goSquad(){show('v-squad');renderSquad();}
 
 function renderSquad(){
   const team=TEAMS[G.teamId];
-  const el=document.getElementById('squad');
-  el.innerHTML='';
-  // Ordenar: titulares primero, luego por posición y OVR
+  const el=document.getElementById('squad');el.innerHTML='';
   const sorted=team.players.map((p,i)=>({p,i})).sort((a,b)=>{
     const aTit=G.lineup.includes(a.i)?1:0;
     const bTit=G.lineup.includes(b.i)?1:0;
@@ -348,25 +310,18 @@ function renderSquad(){
   });
   sorted.forEach(({p,i})=>{
     const isTit=G.lineup.includes(i);
-    const d=document.createElement('div');
-    d.className='prow'+(isTit?' tit':'');
+    const d=document.createElement('div');d.className='prow'+(isTit?' tit':'');
     d.innerHTML='<div class="pinfo"><div class="pname">'+p.name+'</div><div class="ppos">'+p.pos+' · OVR '+p.ovr+'</div></div><div class="pst '+(isTit?'t':'b')+'">'+(isTit?'TIT':'BANCO')+'</div>';
-    d.onclick=()=>togglePlayer(i);
-    el.appendChild(d);
+    d.onclick=()=>togglePlayer(i);el.appendChild(d);
   });
   updateLineupCount();
 }
 
 function togglePlayer(i){
   const idx=G.lineup.indexOf(i);
-  if(idx>=0){
-    G.lineup.splice(idx,1);
-  }else{
-    if(G.lineup.length>=11) return;
-    G.lineup.push(i);
-  }
-  save();
-  renderSquad();
+  if(idx>=0){G.lineup.splice(idx,1);}
+  else{if(G.lineup.length>=11) return;G.lineup.push(i);}
+  save();renderSquad();
 }
 
 function updateLineupCount(){
@@ -380,13 +335,9 @@ function startMatch(){
   const round=G.fixture[G.fecha];
   const myIdx=round.findIndex(m=>m.includes(G.teamId));
   if(myIdx<0){
-    // Bye
-    G.fecha++;
-    simOthers(-1);
-    save();
+    G.fecha++;simOthers(-1);save();
     if(G.fecha>=G.fixture.length){startCup();return;}
-    show('v-dash');renderDash();
-    return;
+    show('v-dash');renderDash();return;
   }
   const [h,a]=round[myIdx];
   const userHome=h===G.teamId;
@@ -395,20 +346,15 @@ function startMatch(){
   const aLineup=userHome?defaultLineup(a):G.lineup;
   const result=simMatch(TEAMS[h],hLineup,TEAMS[a],aLineup);
   applyResult(h,a,result.hg,result.ag);
-  // Simular otros partidos
   simOthers(myIdx);
-  G.fecha++;
-  G._last={h,a,result,userHome};
-  save();
-  showMatchView();
+  G.fecha++;G._last={h,a,result,userHome};save();showMatchView();
 }
 
 function simOthers(excludeIdx){
   const round=G.fixture[G.fecha];
   for(let i=0;i<round.length;i++){
     if(i===excludeIdx) continue;
-    const [h,a]=round[i];
-    if(h<0||a<0) continue;
+    const [h,a]=round[i];if(h<0||a<0) continue;
     const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
     applyResult(h,a,result.hg,result.ag);
   }
@@ -424,66 +370,40 @@ function showMatchView(){
   const log=document.getElementById('m-log');
   log.innerHTML='<div class="le"><span class="mn">0\'</span> Arranca el partido.</div>';
   result.events.forEach(e=>{
-    const d=document.createElement('div');
-    d.className='le goal';
-    d.innerHTML='<span class="mn">'+e.min+'\'</span>'+e.txt;
-    log.appendChild(d);
+    const d=document.createElement('div');d.className='le goal';
+    d.innerHTML='<span class="mn">'+e.min+'\'</span>'+e.txt;log.appendChild(d);
   });
-  const fin=document.createElement('div');
-  fin.className='le';
-  fin.innerHTML='<span class="mn">90\'</span> ¡Final del partido!';
-  log.appendChild(fin);
-  document.getElementById('m-next').style.display='block';
-  log.scrollTop=log.scrollHeight;
+  const fin=document.createElement('div');fin.className='le';
+  fin.innerHTML='<span class="mn">90\'</span> ¡Final del partido!';log.appendChild(fin);
+  document.getElementById('m-next').style.display='block';log.scrollTop=log.scrollHeight;
 }
 
 function afterMatch(){
-  if(G.fecha>=G.fixture.length){
-    startCup();
-    return;
-  }
-  show('v-dash');
-  renderDash();
+  if(G.fecha>=G.fixture.length){startCup();return;}
+  show('v-dash');renderDash();
 }
 
 function simAll(){
   const round=G.fixture[G.fecha];
   for(let i=0;i<round.length;i++){
-    const [h,a]=round[i];
-    if(h<0||a<0) continue;
+    const [h,a]=round[i];if(h<0||a<0) continue;
     const result=simMatch(TEAMS[h],defaultLineup(h),TEAMS[a],defaultLineup(a));
     applyResult(h,a,result.hg,result.ag);
   }
-  G.fecha++;
-  save();
-  if(G.fecha>=G.fixture.length){
-    startCup();
-    return;
-  }
-  show('v-dash');
-  renderDash();
+  G.fecha++;save();
+  if(G.fecha>=G.fixture.length){startCup();return;}
+  show('v-dash');renderDash();
 }
 
-/* ====== COPAS ====== */
 function startCup(){
   const ordered=getOrdered();
   const myPos=ordered.findIndex(x=>x.id===G.teamId)+1;
   let cupName, cupTeams;
-  if(myPos<=6){
-    cupName='Oro';
-    cupTeams=ordered.slice(0,6).map(t=>t.id);
-  }else if(myPos<=12){
-    cupName='Plata';
-    cupTeams=ordered.slice(6,12).map(t=>t.id);
-  }else{
-    cupName='Bronce';
-    cupTeams=ordered.slice(12,19).map(t=>t.id);
-  }
-  // Armar bracket: cuartos de final (6 equipos = 2 bye + 4 partidos)
-  // Simplificado: todos juegan cuartos, los 2 mejores tienen bye
+  if(myPos<=6){cupName='Oro';cupTeams=ordered.slice(0,6).map(t=>t.id);}
+  else if(myPos<=12){cupName='Plata';cupTeams=ordered.slice(6,12).map(t=>t.id);}
+  else{cupName='Bronce';cupTeams=ordered.slice(12,19).map(t=>t.id);}
   const bracket=[];
   if(cupTeams.length===6){
-    // 1 vs 6, 2 vs 5, 3 vs 4 (todos juegan)
     bracket.push([cupTeams[0],cupTeams[5]]);
     bracket.push([cupTeams[1],cupTeams[4]]);
     bracket.push([cupTeams[2],cupTeams[3]]);
@@ -491,29 +411,22 @@ function startCup(){
     bracket.push([cupTeams[0],cupTeams[6]]);
     bracket.push([cupTeams[1],cupTeams[5]]);
     bracket.push([cupTeams[2],cupTeams[4]]);
-    // cupTeams[3] tiene bye
   }else{
-    // 8 equipos
     bracket.push([cupTeams[0],cupTeams[7]]);
     bracket.push([cupTeams[1],cupTeams[6]]);
     bracket.push([cupTeams[2],cupTeams[5]]);
     bracket.push([cupTeams[3],cupTeams[4]]);
   }
-  G.phase='cup';
-  G.cup={name:cupName,teams:cupTeams,round:0,bracket,winners:[]};
-  save();
-  playCupRound();
+  G.phase='cup';G.cup={name:cupName,teams:cupTeams,round:0,bracket,winners:[]};save();playCupRound();
 }
 
 function playCupRound(){
-  const c=G.cup;
-  const matches=c.bracket;
+  const c=G.cup;const matches=c.bracket;
   const myIdx=matches.findIndex(m=>m.includes(G.teamId));
   const results=[];
   for(let i=0;i<matches.length;i++){
     const [h,a]=matches[i];
     if(i===myIdx){
-      // Partido del usuario
       const userHome=h===G.teamId;
       const hLineup=userHome?G.lineup:defaultLineup(h);
       const aLineup=userHome?defaultLineup(a):G.lineup;
@@ -528,38 +441,19 @@ function playCupRound(){
     }
   }
   save();
-  if(myIdx>=0){
-    showMatchView();
-    document.getElementById('m-title').textContent='Copa de '+c.name+' · '+(c.round===0?'Cuartos':c.round===1?'Semifinal':'Final');
-  }else{
-    // Avanzar ronda
-    const winners=results.map(r=>r.hg>r.ag?r.h:(r.hg===r.ag?r.h:r.a));
-    advanceCup(winners);
-  }
+  if(myIdx>=0){showMatchView();document.getElementById('m-title').textContent='Copa de '+c.name+' · '+(c.round===0?'Cuartos':c.round===1?'Semifinal':'Final');}
+  else{const winners=results.map(r=>r.hg>r.ag?r.h:(r.hg===r.ag?r.h:r.a));advanceCup(winners);}
 }
 
 function advanceCup(winners){
   const c=G.cup;
-  if(winners.length===1){
-    // Campeón
-    G.phase='done';
-    save();
-    showFinal(winners[0]);
-    return;
-  }
-  // Armar siguiente ronda
+  if(winners.length===1){G.phase='done';save();showFinal(winners[0]);return;}
   const nextBracket=[];
   for(let i=0;i<winners.length;i+=2){
-    if(i+1<winners.length){
-      nextBracket.push([winners[i],winners[i+1]]);
-    }else{
-      nextBracket.push([winners[i],-1]); // bye
-    }
+    if(i+1<winners.length){nextBracket.push([winners[i],winners[i+1]]);}
+    else{nextBracket.push([winners[i],-1]);}
   }
-  c.bracket=nextBracket;
-  c.round++;
-  save();
-  playCupRound();
+  c.bracket=nextBracket;c.round++;save();playCupRound();
 }
 
 function showFinal(winner){
@@ -571,24 +465,17 @@ function showFinal(winner){
 
 function resetGame(){
   if(confirm('¿Reiniciar temporada? Se perderá el progreso actual.')){
-    G=null;
-    localStorage.removeItem(KEY);
-    show('v-select');
-    renderTeams();
+    G=null;localStorage.removeItem(KEY);show('v-select');renderTeams();
   }
 }
 
-/* ====== INICIO ====== */
 const saved=load();
 if(saved){
   G=saved;
   if(G.phase==='liga'){show('v-dash');renderDash();}
   else if(G.phase==='cup'){playCupRound();}
   else if(G.phase==='done'){showFinal(G.cup?.winners?.[0]||G.teamId);}
-}else{
-  show('v-select');
-  renderTeams();
-}
+}else{show('v-select');renderTeams();}
 </script>
 </body>
 </html>
