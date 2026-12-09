@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04150c">
-<meta name="description" content="Los juegos de La Mesa Chica F.C.: penales 1v1, el Desafío del Daro, truco con el Charly y más. Los dueños del tercer tiempo.">
+<meta name="description" content="Los juegos de La Mesa Chica F.C.: penales 1v1, el Desafío del Daro, truco con el Charly, Manager de la Liga MVD y más. Los dueños del tercer tiempo.">
 <title>Juegos · La Mesa Chica F.C.</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,7 +163,7 @@ footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);display
     <div>
       <span class="eyebrow">⚽ Club social y deportivo</span>
       <h1>JUGÁ COMO<br>EN <span class="g">LA MESA CHICA</span></h1>
-      <p>Penales 1v1 contra amigos, el Desafío del Daro y truco con el Charly. Todo en un solo lugar, con ranking del plantel y sesión propia.</p>
+      <p>Penales 1v1 contra amigos, el Desafío del Daro, truco con el Charly y el Manager de la Liga MVD. Todo en un solo lugar, con ranking del plantel y sesión propia.</p>
       <div class="cta">
         <a class="btn primary" href="#juegos" style="text-decoration:none">⚽ Entrar a la cancha</a>
         <a class="btn" href="#ranking" style="text-decoration:none">🏆 Ver el ranking</a>
@@ -205,17 +205,18 @@ footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);display
         <p>Truco uruguayo con muestra, a una mano. Envido, flor y vale cuatro contra el Charly.</p>
         <span class="go">JUGAR →</span>
       </a>
+      <a class="game" href="manager.html">
+        <span class="badge live">EN VIVO</span>
+        <div class="ico">📋</div>
+        <h3>Manager Liga MVD</h3>
+        <p>Elegí tu cuadro, armá el 11 y disputá la temporada completa con Copa de Oro, Plata y Bronce.</p>
+        <span class="go">JUGAR →</span>
+      </a>
       <div class="game soon">
         <span class="badge soon">PRÓXIMAMENTE</span>
         <div class="ico">🧠</div>
         <h3>Trivia La Mesa Chica</h3>
         <p>Cuánto sabés del club. Para todo el plantel.</p>
-      </div>
-      <div class="game soon">
-        <span class="badge soon">PRÓXIMAMENTE</span>
-        <div class="ico">📋</div>
-        <h3>Armá tu cuadro</h3>
-        <p>Elegí tu once y simulá el partido. Para los DT.</p>
       </div>
     </div>
   </section>
@@ -240,7 +241,7 @@ footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);display
 </div>
 
 <script>
-document.getElementById('tick').innerHTML = ('LOS DUEÑOS DEL TERCER TIEMPO <i>⚽</i> LA MESA CHICA F.C. <i>⚽</i> PENALES <i>⚽</i> DESAFÍO DEL DARO <i>⚽</i> TRUCO CON EL CHARLY <i>⚽</i> ').repeat(4);
+document.getElementById('tick').innerHTML = ('LOS DUEÑOS DEL TERCER TIEMPO <i>⚽</i> LA MESA CHICA F.C. <i>⚽</i> PENALES <i>⚽</i> DESAFÍO DEL DARO <i>⚽</i> TRUCO CON EL CHARLY <i>⚽</i> MANAGER LIGA MVD <i>⚽</i> ').repeat(4);
 </script>
 
 <script type="module">
@@ -335,7 +336,7 @@ async function drawHist(u){
   let hs=[];try{hs=await LMC.history(8)}catch(e){return}
   hs.forEach(x=>{
     const d=document.createElement('div');d.className='h';
-    const juego=x.game==='penales'?'Penales':x.game==='daro'?'vs Daro':x.game==='truco'?'Truco':x.game;
+    const juego=x.game==='penales'?'Penales':x.game==='daro'?'vs Daro':x.game==='truco'?'Truco':x.game==='manager'?'Manager':x.game;
     d.innerHTML=`<span class="${x.won?'w':'l'}">${x.won?'✅':'❌'}</span><span><b>${juego}</b> vs ${x.oppName||'rival'} · ${x.my}–${x.opp}</span>`;
     h.appendChild(d);
   });
