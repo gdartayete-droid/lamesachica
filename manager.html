@@ -305,7 +305,7 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v10';
+const KEY='lmcManager_v11';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
@@ -332,11 +332,6 @@ function makeRoundRobin(teamIds){
     rounds.push(matches);
   }
   return rounds;
-}
-
-function makeLigaFixture(){
-  const teamIds=TEAMS.map(t=>t.id);
-  return makeRoundRobin(teamIds);
 }
 
 function avgOvr(team, lineup){
@@ -386,8 +381,16 @@ function applyResult(table,h,a,hg,ag){
   else{table[h].pts++;table[a].pts++;}
 }
 
+function addGoalsToScorers(scorersList, events){
+  events.filter(e=>e.type==='goal').forEach(e=>{
+    const existing=scorersList.find(s=>s.name===e.player && s.teamId===e.teamId);
+    if(existing){existing.goals++;}
+    else{scorersList.push({name:e.player,teamId:e.teamId,goals:1});}
+  });
+}
+
 function newGame(tid){
-  G={teamId:tid,fecha:0,phase:'liga',fixture:makeLigaFixture(),table:{},lineup:defaultLineup(tid),matchResults:[],champion:null,cupPhase:false,cups:null,cupFecha:0,activeCupTab:'oro',topScorers:[]};
+  G={teamId:tid,fecha:0,phase:'liga',fixture:makeRoundRobin(TEAMS.map(t=>t.id)),table:{},lineup:defaultLineup(tid),matchResults:[],champion:null,cupPhase:false,cups:null,cupFecha:0,activeCupTab:'oro',topScorers:[]};
   TEAMS.forEach(t=>G.table[t.id]={j:0,g:0,gc:0,pts:0});
   save();show('v-dash');renderDash();
 }
@@ -482,6 +485,8 @@ function renderResultsPanel(){
     labelEl.textContent='DE LA FECHA '+(lastCompleted+1);
   }
   
+  if(!round){panel.style.display='none';return;}
+  
   list.innerHTML='';
   round.forEach(m=>{
     const div=document.createElement('div');
@@ -524,6 +529,8 @@ function renderFixture(){
     titleEl.textContent='📅 PARTIDOS DE LA FECHA '+(G.fecha+1);
     badgeEl.textContent='PRÓXIMOS';
   }
+  
+  if(!round){el.innerHTML='<div style="padding:20px;text-align:center;opacity:.6">Copa finalizada</div>';return;}
   
   round.forEach(m=>{
     const div=document.createElement('div');
@@ -604,9 +611,10 @@ function renderDash(){
     cupIndicator.style.display='block';
     cupTabs.style.display='flex';
     const myCup=getMyCup();
-    cupIndicator.innerHTML='🏆 Estás en la <b>Copa de '+myCup.name+'</b> · Fecha '+(G.cupFecha+1)+'/'+myCup.fixture.length;
+    const maxFecha=myCup.fixture.length;
+    cupIndicator.innerHTML='🏆 <b>Copa de '+myCup.name+'</b> · Fecha '+(G.cupFecha+1)+'/'+maxFecha;
     document.getElementById('d-fl').textContent='Fecha Copa';
-    document.getElementById('d-f').textContent=(G.cupFecha+1)+'/'+myCup.fixture.length;
+    document.getElementById('d-f').textContent=(G.cupFecha+1)+'/'+maxFecha;
     const myPos=getOrdered(myCup.table).filter(x=>myCup.teams.includes(x.id)).findIndex(x=>x.id===G.teamId)+1;
     document.getElementById('d-pos').textContent=myPos+'°';
     document.getElementById('d-pts').textContent=myCup.table[G.teamId]?.pts||0;
@@ -624,6 +632,8 @@ function renderDash(){
         const oppTeam=TEAMS.find(x=>x.id===opp);
         nx.textContent='Próximo: vs '+oppTeam.name+(myMatch.home===G.teamId?' (Local)':' (Visita)');
       }
+    }else{
+      nx.textContent='Copa finalizada';
     }
     document.getElementById('btn-play').style.display='block';
     document.getElementById('phase-note').textContent='Fase de copas: todos contra todos dentro de cada subgrupo. El que más puntos sume, campeón de su copa.';
@@ -688,6 +698,9 @@ function startCups(){
   G.cupFecha=0;
   G.phase='cup';
   G.activeCupTab='oro';
+  // Auto-seleccionar la copa del usuario
+  const myPos=ordered.findIndex(x=>x.id===G.teamId)+1;
+  G.activeCupTab=myPos<=6?'oro':myPos<=12?'plata':'bronce';
   save();
   renderDash();
 }
@@ -766,14 +779,25 @@ function startMatch(){
 function startCupMatch(){
   const myCup=getMyCup();
   const round=myCup.fixture[G.cupFecha];
+  
+  // Si la copa ya terminó (no hay más fechas)
+  if(!round){
+    checkCupsEnd();
+    return;
+  }
+  
   const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
+  
+  // Si no tengo partido en esta fecha (bye o copa terminada para mi equipo)
   if(!myMatch||myMatch.away===-1){
-    G.cupFecha++;
+    // Simular todas las copas en esta fecha
     simAllCupsThisFecha();
+    G.cupFecha++;
     save();
     checkCupsEnd();
     return;
   }
+  
   const {home:h,away:a}=myMatch;
   const userHome=h===G.teamId;
   matchHTeam=TEAMS.find(t=>t.id===h);matchATeam=TEAMS.find(t=>t.id===a);
@@ -860,14 +884,7 @@ function afterLigaMatch(){
   if(!G.matchResults[G.fecha]) G.matchResults[G.fecha]={};
   G.matchResults[G.fecha][h]={h:fH,a:fA};
   applyResult(G.table,h,a,fH,fA);
-  
-  // Actualizar goleadores
-  matchEvents.filter(e=>e.type==='goal').forEach(e=>{
-    const existing=G.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-    if(existing){existing.goals++;}
-    else{G.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-  });
-  
+  addGoalsToScorers(G.topScorers, matchEvents);
   simOthers();
   G.fecha++;save();
   if(G.fecha>=G.fixture.length){endSeason();}else{show('v-dash');renderDash();}
@@ -881,15 +898,11 @@ function afterCupMatch(){
   if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
   myCup.matchResults[G.cupFecha][h]={h:fH,a:fA};
   applyResult(myCup.table,h,a,fH,fA);
+  addGoalsToScorers(myCup.topScorers, matchEvents);
   
-  // Actualizar goleadores de la copa
-  matchEvents.filter(e=>e.type==='goal').forEach(e=>{
-    const existing=myCup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-    if(existing){existing.goals++;}
-    else{myCup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-  });
+  // Simular las otras copas en esta fecha (la del usuario ya tiene su resultado)
+  simOtherCupsThisFecha();
   
-  simAllCupsThisFecha();
   G.cupFecha++;
   save();
   checkCupsEnd();
@@ -905,12 +918,7 @@ function simAll(){
     const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
     applyResult(G.table,m.home,m.away,gen.hGoals,gen.aGoals);
     G.matchResults[G.fecha][m.home]={h:gen.hGoals,a:gen.aGoals};
-    
-    gen.events.filter(e=>e.type==='goal').forEach(e=>{
-      const existing=G.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-      if(existing){existing.goals++;}
-      else{G.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-    });
+    addGoalsToScorers(G.topScorers, gen.events);
   }
   G.fecha++;save();
   if(G.fecha>=G.fixture.length){endSeason();return;}
@@ -920,6 +928,7 @@ function simAll(){
 function simAllCup(){
   const myCup=getMyCup();
   const round=myCup.fixture[G.cupFecha];
+  if(!round){checkCupsEnd();return;}
   if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
   for(const m of round){
     if(m.away===-1) continue;
@@ -928,39 +937,19 @@ function simAllCup(){
     const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
     applyResult(myCup.table,m.home,m.away,gen.hGoals,gen.aGoals);
     myCup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
-    
-    gen.events.filter(e=>e.type==='goal').forEach(e=>{
-      const existing=myCup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-      if(existing){existing.goals++;}
-      else{myCup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-    });
+    addGoalsToScorers(myCup.topScorers, gen.events);
   }
-  G.cups.forEach(cup=>{
-    if(cup.name===myCup.name) return;
-    const cRound=cup.fixture[G.cupFecha];
-    if(!cRound) return;
-    if(!cup.matchResults[G.cupFecha]) cup.matchResults[G.cupFecha]={};
-    for(const m of cRound){
-      if(m.away===-1) continue;
-      if(cup.matchResults[G.cupFecha][m.home]) continue;
-      const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
-      const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
-      applyResult(cup.table,m.home,m.away,gen.hGoals,gen.aGoals);
-      cup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
-      
-      gen.events.filter(e=>e.type==='goal').forEach(e=>{
-        const existing=cup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-        if(existing){existing.goals++;}
-        else{cup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-      });
-    }
-  });
+  // Simular otras copas también
+  simOtherCupsThisFecha();
   G.cupFecha++;save();
   checkCupsEnd();
 }
 
-function simAllCupsThisFecha(){
+function simOtherCupsThisFecha(){
+  // Simula las copas que NO son la del usuario en la fecha actual
+  const myCupName=getMyCup()?.name;
   G.cups.forEach(cup=>{
+    if(cup.name===myCupName) return;
     const round=cup.fixture[G.cupFecha];
     if(!round) return;
     if(!cup.matchResults[G.cupFecha]) cup.matchResults[G.cupFecha]={};
@@ -971,12 +960,7 @@ function simAllCupsThisFecha(){
       const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
       applyResult(cup.table,m.home,m.away,gen.hGoals,gen.aGoals);
       cup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
-      
-      gen.events.filter(e=>e.type==='goal').forEach(e=>{
-        const existing=cup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-        if(existing){existing.goals++;}
-        else{cup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-      });
+      addGoalsToScorers(cup.topScorers, gen.events);
     }
   });
 }
@@ -991,12 +975,7 @@ function simOthers(){
     const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
     applyResult(G.table,m.home,m.away,gen.hGoals,gen.aGoals);
     G.matchResults[G.fecha][m.home]={h:gen.hGoals,a:gen.aGoals};
-    
-    gen.events.filter(e=>e.type==='goal').forEach(e=>{
-      const existing=G.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
-      if(existing){existing.goals++;}
-      else{G.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
-    });
+    addGoalsToScorers(G.topScorers, gen.events);
   }
 }
 
@@ -1011,6 +990,7 @@ function endSeason(){
 }
 
 function checkCupsEnd(){
+  // Verificar si todas las copas terminaron
   const allDone=Object.values(G.cups).every(c=>G.cupFecha>=c.fixture.length);
   if(allDone){
     Object.values(G.cups).forEach(cup=>{
