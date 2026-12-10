@@ -136,6 +136,14 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .half-indicator{text-align:center;font-size:12px;font-weight:800;letter-spacing:2px;color:var(--gold);margin-bottom:8px}
 
 .cup-indicator{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:10px 14px;margin-bottom:14px;text-align:center;font-size:13px;font-weight:700;color:var(--gold)}
+
+.final-champions{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(16,185,129,.1));border:2px solid var(--gold);border-radius:20px;padding:24px;margin:20px 0}
+.final-champions h2{font-size:24px;color:var(--gold);margin-bottom:20px;text-align:center}
+.champion-card{background:rgba(0,0,0,.3);border-radius:12px;padding:16px;margin:10px 0;display:flex;align-items:center;gap:12px}
+.champion-card .medal{font-size:32px}
+.champion-card .info{flex:1}
+.champion-card .cup-name{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+.champion-card .team-name{font-size:18px;font-weight:900;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -252,11 +260,18 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 </div>
 </div>
 
-<div id="v-final" class="view"><div class="card" style="text-align:center;padding:30px">
-<div style="font-size:60px" id="f-emoji">🏆</div><h2 id="f-title" style="margin:10px 0"></h2>
+<div id="v-final" class="view">
+<div class="card" style="text-align:center;padding:30px">
+<div style="font-size:60px" id="f-emoji">🏆</div>
+<h2 id="f-title" style="margin:10px 0"></h2>
 <div id="f-sub" style="opacity:.7;margin-bottom:16px"></div>
-<button class="btn btn-primary" onclick="resetGame()">Jugar otra temporada</button>
-</div></div>
+</div>
+<div id="final-champions" class="final-champions" style="display:none">
+<h2>🏆 CAMPEONES DE COPA</h2>
+<div id="champions-list"></div>
+</div>
+<button class="btn btn-primary" onclick="resetGame()" style="margin-top:20px">Jugar otra temporada</button>
+</div>
 </main>
 
 <script>
@@ -305,7 +320,7 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v13';
+const KEY='lmcManager_v14';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
@@ -761,12 +776,6 @@ function startCupMatch(){
   const myCup=getMyCup();
   const round=myCup.fixture[G.cupFecha];
   if(!round){
-    const maxFecha=Math.max(...Object.values(G.cups).map(c=>c.fixture.length));
-    while(G.cupFecha<maxFecha){
-      simAllCupsThisFecha();
-      G.cupFecha++;
-    }
-    save();
     checkCupsEnd();
     return;
   }
@@ -903,29 +912,7 @@ function simAll(){
 }
 
 function simAllCup(){
-  const myCup=getMyCup();
-  const round=myCup.fixture[G.cupFecha];
-  if(!round){
-    const maxFecha=Math.max(...Object.values(G.cups).map(c=>c.fixture.length));
-    while(G.cupFecha<maxFecha){
-      simAllCupsThisFecha();
-      G.cupFecha++;
-    }
-    save();
-    checkCupsEnd();
-    return;
-  }
-  if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
-  for(const m of round){
-    if(m.away===-1) continue;
-    if(myCup.matchResults[G.cupFecha][m.home]) continue;
-    const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
-    const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
-    applyResult(myCup.table,m.home,m.away,gen.hGoals,gen.aGoals);
-    myCup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
-    addGoalsToScorers(myCup.topScorers, gen.events);
-  }
-  simOtherCupsThisFecha();
+  simAllCupsThisFecha();
   G.cupFecha++;
   save();
   checkCupsEnd();
@@ -1007,12 +994,24 @@ function checkCupsEnd(){
 }
 
 function showAllCupsFinal(){
-  const myCup=getMyCup();
-  const myWinner=TEAMS.find(t=>t.id===myCup.winner);
-  const otherCups=G.cups.filter(c=>c.name!==myCup.name).map(c=>{const w=TEAMS.find(t=>t.id===c.winner);return '🏆 Copa de '+c.name+': <b>'+w.name+'</b>';}).join('<br>');
   document.getElementById('f-emoji').textContent='🏆';
-  document.getElementById('f-title').textContent='Campeón Copa de '+myCup.name;
-  document.getElementById('f-sub').innerHTML='<b>'+myWinner.name+'</b>'+(myCup.winner===G.teamId?' · ¡FELICITACIONES, DT!':'')+'<br><br><b>Otras copas:</b><br>'+otherCups;
+  document.getElementById('f-title').textContent='TEMPORADA COMPLETADA';
+  
+  const championsList=document.getElementById('champions-list');
+  championsList.innerHTML='';
+  
+  const medals={oro:'🥇',plata:'🥈',bronce:'🥉'};
+  
+  Object.values(G.cups).forEach(cup=>{
+    const winner=TEAMS.find(t=>t.id===cup.winner);
+    const div=document.createElement('div');
+    div.className='champion-card';
+    div.innerHTML='<div class="medal">'+medals[cup.name.toLowerCase()]+'</div><div class="info"><div class="cup-name">Copa de '+cup.name+'</div><div class="team-name">'+winner.name+'</div></div>';
+    championsList.appendChild(div);
+  });
+  
+  document.getElementById('final-champions').style.display='block';
+  document.getElementById('f-sub').innerHTML='¡Felicitaciones por completar la temporada!<br><br>Campeón Anual: <b>'+G.champion.name+'</b>';
   show('v-final');
 }
 
