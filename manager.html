@@ -192,7 +192,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
 <main>
 <div id="v-select" class="view active">
   <h2>Elegí tu club</h2>
-  <div class="sub">Divisional A · 19 cuadros · Todos contra todos a 1 rueda · Pizarra táctica y simulación 2D</div>
+  <div class="sub">Divisional A · 19 cuadros · 18 partidos (1 contra cada rival) · Oro, Plata y Bronce</div>
   <div id="teams"></div>
 </div>
 
@@ -206,7 +206,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
     <div class="stat">
       <div><div class="sv" id="d-pos">-</div><div class="sl">Posición</div></div>
       <div><div class="sv" id="d-pts">0</div><div class="sl">Puntos</div></div>
-      <div><div class="sv" id="d-f">1</div><div class="sl" id="d-fl">Fecha</div></div>
+      <div><div class="sv" id="d-pj">0/18</div><div class="sl">Partidos</div></div>
     </div>
     <div id="d-next" style="opacity:.85;font-size:13px;margin-bottom:12px;font-weight:700"></div>
     <button class="btn btn-primary" id="btn-play" onclick="goSquad()">📋 Pizarra Táctica y Jugar</button>
@@ -274,7 +274,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
 <div id="v-squad" class="view">
   <button class="btn-back" id="squad-back" onclick="show('v-dash')">← Volver</button>
   <h2 id="squad-title">Pizarra Táctica</h2>
-  <div class="sub" id="squad-sub">Tocá un puesto en la cancha y elegí un jugador. Podés cambiar el puesto natural (ARQ/DEF/VOL/DEL) de cada jugador y se guarda para futuras partidas.</div>
+  <div class="sub" id="squad-sub">Tocá un puesto en la cancha y elegí un jugador. Podés cambiar el puesto natural (ARQ/DEF/VOL/DEL) de cada jugador y queda guardado.</div>
 
   <div class="tactics-bar">
     <select id="sel-formation" class="select-fm" onchange="changeFormation(this.value)">
@@ -302,7 +302,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">
     <div style="font-weight:800;font-size:13px" id="lineup-count">11 / 11 titulares</div>
     <div style="display:flex;gap:6px">
-      <button class="btn btn-sec btn-sm" onclick="resetCustomPositions()" title="Restaurar puestos originales">↺ Puestos base</button>
+      <button class="btn btn-sec btn-sm" onclick="resetCustomPositions()">↺ Puestos base</button>
       <button class="btn btn-sec btn-sm" onclick="autoPickBest()">✨ Auto-Mejor 11</button>
     </div>
   </div>
@@ -625,7 +625,7 @@ function resetCustomPositions() {
 }
 
 let G=null;
-const KEY='lmcManagerPro_v1';
+const KEY='lmcManagerPro_v2';
 let selectedSlot = 0;
 let squadPosFilter = 'ALL';
 let squadReturnMode = 'dash';
@@ -642,8 +642,8 @@ function shuffleArray(arr) {
   return copy;
 }
 
-/* Todos contra todos a 1 rueda: cada par juega exactamente 1 vez */
-function makeRandomSingleRoundRobin(teamIds){
+/* Todos contra todos a 1 sola rueda: 19 fechas con 19 equipos -> cada equipo juega 18 partidos (1 contra cada rival) */
+function makeSingleRoundRobin(teamIds){
   const shuffled = shuffleArray(teamIds);
   const isOdd = shuffled.length % 2 === 1;
   const slots = isOdd ? [...shuffled, -1] : [...shuffled];
@@ -664,8 +664,7 @@ function makeRandomSingleRoundRobin(teamIds){
       if (a === -1 || b === -1) {
         matches.push({home: a === -1 ? b : a, away: -1});
       } else {
-        // Alternar y aleatorizar localía para que no sea monótono
-        const swap = ((r + i) % 2 === 1) ? (Math.random() < 0.7) : (Math.random() < 0.3);
+        const swap = Math.random() < 0.5;
         matches.push(swap ? {home: b, away: a} : {home: a, away: b});
       }
     }
@@ -676,7 +675,7 @@ function makeRandomSingleRoundRobin(teamIds){
 
 function reshuffleFixture() {
   if (G.fecha !== 0 || G.cupPhase) return;
-  G.fixture = makeRandomSingleRoundRobin(TEAMS.map(t => t.id));
+  G.fixture = makeSingleRoundRobin(TEAMS.map(t => t.id));
   save();
   SFX.kick();
   renderDash();
@@ -730,7 +729,7 @@ function calcTeamStrength(team, lineup, formationKey = '4-4-2', expelledIndices 
 function newGame(tid){
   G={
     teamId:tid, fecha:0, phase:'liga',
-    fixture:makeRandomSingleRoundRobin(TEAMS.map(t=>t.id)),
+    fixture:makeSingleRoundRobin(TEAMS.map(t=>t.id)),
     table:{}, formation:'4-4-2', mentality:'balanced',
     lineup:buildLineupForFormation(tid, '4-4-2'),
     matchResults:[], champion:null, cupPhase:false, cups:null, cupFecha:0, activeCupTab:'oro', topScorers:[]
@@ -930,7 +929,7 @@ function startMatch() {
     if (G.fecha >= G.fixture.length) { endSeason(); return; }
     show('v-dash'); renderDash(); return;
   }
-  initLiveMatch(myMatch.home, myMatch.away, `Fecha ${G.fecha + 1} · Liga`, 'liga');
+  initLiveMatch(myMatch.home, myMatch.away, `Fecha ${G.fecha + 1} · Anual`, 'liga');
 }
 
 function startCupMatch() {
@@ -1422,7 +1421,7 @@ function renderTopScorers() {
     titleEl.textContent = '⚽ GOLEADORES COPA ' + myCup.name.toUpperCase();
   } else {
     scorers = G.topScorers || [];
-    titleEl.textContent = '⚽ GOLEADORES LIGA';
+    titleEl.textContent = '⚽ GOLEADORES ANUAL';
   }
   const top = scorers.slice().sort((a, b) => b.goals - a.goals).slice(0, 5);
   if (top.length === 0) { panel.style.display = 'none'; return; }
@@ -1499,7 +1498,7 @@ function renderFixture() {
     round = G.fixture[G.fecha];
     results = G.matchResults[G.fecha] || {};
     titleEl.textContent = `📅 PARTIDOS DE LA FECHA ${G.fecha + 1}`;
-    badgeEl.textContent = 'PRÓXIMOS';
+    badgeEl.textContent = `FECHA ${G.fecha + 1}/${G.fixture.length}`;
   }
   if (!round) { el.innerHTML = '<div style="padding:16px;text-align:center;opacity:.6">Fase finalizada</div>'; return; }
   round.forEach(m => {
@@ -1532,7 +1531,7 @@ function renderTable() {
   } else {
     ordered = getOrdered(G.table);
     table = G.table;
-    titleEl.textContent = '📊 TABLA DE POSICIONES';
+    titleEl.textContent = '📊 TABLA ANUAL (18 PJ)';
   }
   ordered.forEach((t, i) => {
     const s = table[t.id] || {j:0, g:0, gc:0, pts:0};
@@ -1571,8 +1570,7 @@ function renderDash() {
     const myCup = getMyCup();
     const maxFecha = myCup.fixture.length;
     cupIndicator.innerHTML = `🏆 <b>Copa de ${myCup.name}</b> · Fecha: ${Math.min(G.cupFecha + 1, maxFecha)}/${maxFecha}`;
-    document.getElementById('d-fl').textContent = 'Fecha Copa';
-    document.getElementById('d-f').textContent = `${Math.min(G.cupFecha + 1, maxFecha)}/${maxFecha}`;
+    document.getElementById('d-pj').textContent = `${myCup.table[G.teamId]?.j || 0}`;
     const myPos = getOrdered(myCup.table).filter(x => myCup.teams.includes(x.id)).findIndex(x => x.id === G.teamId) + 1;
     document.getElementById('d-pos').textContent = myPos > 0 ? myPos + '°' : '-';
     document.getElementById('d-pts').textContent = myCup.table[G.teamId]?.pts || 0;
@@ -1580,7 +1578,7 @@ function renderDash() {
     const nx = document.getElementById('d-next');
     const myMatch = myCup.fixture[G.cupFecha]?.find(m => m.home === G.teamId || m.away === G.teamId);
     if (myMatch) {
-      if (myMatch.away === -1) nx.textContent = 'Próxima fecha: descanso (bye)';
+      if (myMatch.away === -1) nx.textContent = 'Próxima fecha: descanso (libre)';
       else {
         const opp = myMatch.home === G.teamId ? myMatch.away : myMatch.home;
         nx.textContent = `Próximo: vs ${TEAMS.find(x => x.id === opp).name} ${myMatch.home === G.teamId ? '(Local)' : '(Visita)'}`;
@@ -1590,22 +1588,22 @@ function renderDash() {
     document.getElementById('phase-note').textContent = 'Fase de copas: todos contra todos a una rueda dentro de cada copa.';
   } else {
     cupsIntro.style.display = 'none'; cupIndicator.style.display = 'none'; cupTabs.style.display = 'none';
-    document.getElementById('d-fl').textContent = 'Fecha';
-    document.getElementById('d-f').textContent = `${G.fecha + 1}/${G.fixture.length}`;
+    const myStats = G.table[G.teamId] || {j:0, pts:0};
+    document.getElementById('d-pj').textContent = `${myStats.j}/18`;
     const pos = getOrdered(G.table).findIndex(x => x.id === G.teamId) + 1;
     document.getElementById('d-pos').textContent = pos + '°';
-    document.getElementById('d-pts').textContent = G.table[G.teamId]?.pts || 0;
+    document.getElementById('d-pts').textContent = myStats.pts || 0;
     const myMatch = G.fixture[G.fecha]?.find(m => m.home === G.teamId || m.away === G.teamId);
     const nx = document.getElementById('d-next');
     if (myMatch) {
-      if (myMatch.away === -1) nx.textContent = 'Próximo: fecha libre (descansa)';
+      if (myMatch.away === -1) nx.textContent = `Fecha ${G.fecha + 1}/19: fecha libre (descansa)`;
       else {
         const opp = myMatch.home === G.teamId ? myMatch.away : myMatch.home;
-        nx.textContent = `Próximo: vs ${TEAMS.find(x => x.id === opp).name} ${myMatch.home === G.teamId ? '(Local)' : '(Visita)'}`;
+        nx.textContent = `Fecha ${G.fecha + 1}/19 · Próximo: vs ${TEAMS.find(x => x.id === opp).name} ${myMatch.home === G.teamId ? '(Local)' : '(Visita)'}`;
       }
     }
     document.getElementById('btn-play').style.display = 'block';
-    document.getElementById('phase-note').textContent = 'Anual a 1 rueda: 19 fechas todos contra todos (1 vez cada rival). Top 6 → Oro, 7-12 → Plata, 13-19 → Bronce.';
+    document.getElementById('phase-note').textContent = 'Anual: jugás 18 partidos (1 contra cada rival). Al terminar: Top 6 → Copa de Oro, 7-12 → Copa de Plata, 13-19 → Copa de Bronce.';
   }
   renderResultsPanel(); renderFixture(); renderTable(); renderTopScorers();
 }
@@ -1615,7 +1613,7 @@ function showCupsIntro() {
   const myPos = ordered.findIndex(x => x.id === G.teamId) + 1;
   const oro = ordered.slice(0, 6), plata = ordered.slice(6, 12), bronce = ordered.slice(12, 19);
   const myCup = myPos <= 6 ? 'Oro' : myPos <= 12 ? 'Plata' : 'Bronce';
-  document.getElementById('cups-intro-text').innerHTML = `Tu equipo terminó <b>${myPos}°</b> y jugará la <b>Copa de ${myCup}</b>.`;
+  document.getElementById('cups-intro-text').innerHTML = `Completaste tus 18 partidos. Terminaste <b>${myPos}°</b> en la tabla anual y clasificaste a la <b>Copa de ${myCup}</b>.`;
   const list = document.getElementById('cups-list'); list.innerHTML = '';
   [['Oro', oro], ['Plata', plata], ['Bronce', bronce]].forEach(([name, teams]) => {
     const div = document.createElement('div');
@@ -1631,9 +1629,9 @@ function startCups() {
   const plata = ordered.slice(6, 12).map(t => t.id);
   const bronce = ordered.slice(12, 19).map(t => t.id);
   G.cups = {
-    oro: {name:'Oro', teams:oro, fixture:makeRandomSingleRoundRobin(oro), table:{}, matchResults:[], winner:null, topScorers:[]},
-    plata: {name:'Plata', teams:plata, fixture:makeRandomSingleRoundRobin(plata), table:{}, matchResults:[], winner:null, topScorers:[]},
-    bronce: {name:'Bronce', teams:bronce, fixture:makeRandomSingleRoundRobin(bronce), table:{}, matchResults:[], winner:null, topScorers:[]}
+    oro: {name:'Oro', teams:oro, fixture:makeSingleRoundRobin(oro), table:{}, matchResults:[], winner:null, topScorers:[]},
+    plata: {name:'Plata', teams:plata, fixture:makeSingleRoundRobin(plata), table:{}, matchResults:[], winner:null, topScorers:[]},
+    bronce: {name:'Bronce', teams:bronce, fixture:makeSingleRoundRobin(bronce), table:{}, matchResults:[], winner:null, topScorers:[]}
   };
   G.cupFecha = 0; G.phase = 'cup';
   const myPos = ordered.findIndex(x => x.id === G.teamId) + 1;
