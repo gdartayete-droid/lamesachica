@@ -320,7 +320,7 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v16';
+const KEY='lmcManager_v17';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
@@ -484,9 +484,11 @@ function renderResultsPanel(){
   let round,results;
   if(G.cupPhase && G.cups){
     const myCup=getMyCup();
-    round=myCup.fixture[G.cupFecha];
-    results=myCup.matchResults[G.cupFecha]||{};
-    labelEl.textContent='DE LA FECHA '+(G.cupFecha+1)+' · COPA '+myCup.name.toUpperCase();
+    // Mostrar la última fecha simulada (G.cupFecha - 1)
+    const fechaMostrada=G.cupFecha > 0 ? G.cupFecha - 1 : 0;
+    round=myCup.fixture[fechaMostrada];
+    results=myCup.matchResults[fechaMostrada]||{};
+    labelEl.textContent='DE LA FECHA '+(fechaMostrada+1)+' · COPA '+myCup.name.toUpperCase();
   }else{
     let lastCompleted=-1;
     for(let i=G.fecha-1;i>=0;i--){if(G.matchResults[i] && Object.keys(G.matchResults[i]).length>0){lastCompleted=i;break;}}
@@ -527,10 +529,12 @@ function renderFixture(){
   let round,results;
   if(G.cupPhase && G.cups){
     const myCup=getMyCup();
-    round=myCup.fixture[G.cupFecha];
-    results=myCup.matchResults[G.cupFecha]||{};
-    titleEl.textContent='📅 PARTIDOS COPA '+myCup.name.toUpperCase()+' · FECHA '+(G.cupFecha+1);
-    badgeEl.textContent='FECHA '+(G.cupFecha+1)+'/'+myCup.fixture.length;
+    // Mostrar la última fecha simulada (G.cupFecha - 1)
+    const fechaMostrada=G.cupFecha > 0 ? G.cupFecha - 1 : 0;
+    round=myCup.fixture[fechaMostrada];
+    results=myCup.matchResults[fechaMostrada]||{};
+    titleEl.textContent='📅 PARTIDOS COPA '+myCup.name.toUpperCase()+' · FECHA '+(fechaMostrada+1);
+    badgeEl.textContent='FECHA '+(fechaMostrada+1)+'/'+myCup.fixture.length;
   }else{
     round=G.fixture[G.fecha];
     results=G.matchResults[G.fecha]||{};
@@ -613,9 +617,9 @@ function renderDash(){
     cupTabs.style.display='flex';
     const myCup=getMyCup();
     const maxFecha=myCup.fixture.length;
-    cupIndicator.innerHTML='🏆 <b>Copa de '+myCup.name+'</b> · Fecha '+(G.cupFecha+1)+'/'+maxFecha;
+    cupIndicator.innerHTML='🏆 <b>Copa de '+myCup.name+'</b> · Próxima fecha: '+G.cupFecha+'/'+maxFecha;
     document.getElementById('d-fl').textContent='Fecha Copa';
-    document.getElementById('d-f').textContent=(G.cupFecha+1)+'/'+maxFecha;
+    document.getElementById('d-f').textContent=G.cupFecha+'/'+maxFecha;
     const myPos=getOrdered(myCup.table).filter(x=>myCup.teams.includes(x.id)).findIndex(x=>x.id===G.teamId)+1;
     document.getElementById('d-pos').textContent=myPos+'°';
     document.getElementById('d-pts').textContent=myCup.table[G.teamId]?.pts||0;
@@ -623,16 +627,20 @@ function renderDash(){
       tab.classList.toggle('active',tab.dataset.cup===G.activeCupTab);
     });
     const nx=document.getElementById('d-next');
-    const myMatch=myCup.fixture[G.cupFecha]?.find(m=>m.home===G.teamId||m.away===G.teamId);
-    if(myMatch){
-      if(myMatch.away===-1){nx.textContent='Fecha de descanso (bye)';}
-      else{
-        const opp=myMatch.home===G.teamId?myMatch.away:myMatch.home;
-        const oppTeam=TEAMS.find(x=>x.id===opp);
-        nx.textContent='Próximo: vs '+oppTeam.name+(myMatch.home===G.teamId?' (Local)':' (Visita)');
-      }
+    if(G.cupFecha >= maxFecha){
+      nx.textContent='Todas las fechas simuladas';
     }else{
-      nx.textContent='Copa finalizada';
+      const myMatch=myCup.fixture[G.cupFecha]?.find(m=>m.home===G.teamId||m.away===G.teamId);
+      if(myMatch){
+        if(myMatch.away===-1){nx.textContent='Próxima fecha: descanso (bye)';}
+        else{
+          const opp=myMatch.home===G.teamId?myMatch.away:myMatch.home;
+          const oppTeam=TEAMS.find(x=>x.id===opp);
+          nx.textContent='Próximo: vs '+oppTeam.name+(myMatch.home===G.teamId?' (Local)':' (Visita)');
+        }
+      }else{
+        nx.textContent='Próxima fecha por simular';
+      }
     }
     document.getElementById('btn-play').style.display='block';
     document.getElementById('phase-note').textContent='Fase de copas: todos contra todos dentro de cada subgrupo. El que más puntos sume, campeón de su copa.';
@@ -912,7 +920,7 @@ function simAll(){
 }
 
 function simAllCup(){
-  // CORREGIDO: usar Object.values() porque G.cups es un objeto, no un array
+  // Simular TODAS las copas en la fecha actual
   Object.values(G.cups).forEach(cup=>{
     const round=cup.fixture[G.cupFecha];
     if(!round) return;
@@ -927,6 +935,7 @@ function simAllCup(){
       addGoalsToScorers(cup.topScorers, gen.events);
     }
   });
+  // Incrementar DESPUÉS de simular
   G.cupFecha++;
   save();
   checkCupsEnd();
@@ -952,7 +961,6 @@ function simOtherCupsThisFecha(){
 }
 
 function simAllCupsThisFecha(){
-  // CORREGIDO: usar Object.values() porque G.cups es un objeto, no un array
   Object.values(G.cups).forEach(cup=>{
     const round=cup.fixture[G.cupFecha];
     if(!round) return;
