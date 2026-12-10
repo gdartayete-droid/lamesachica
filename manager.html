@@ -50,7 +50,6 @@ main{flex:1;padding:16px;max-width:620px;margin:0 auto;width:100%}
 h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:13px;margin-bottom:14px}
 .note{font-size:12px;opacity:.7;line-height:1.4;margin-top:14px;padding:12px;background:rgba(245,158,11,.1);border-radius:12px;border:1px solid rgba(245,158,11,.3)}
 
-/* Paneles */
 .results-panel{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(245,158,11,.08));border:1px solid rgba(16,185,129,.3);border-radius:16px;padding:14px;margin-bottom:14px;animation:slideIn .4s}
 @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -122,6 +121,16 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .cup-tab.bronce{color:#fdba74}
 .cup-tab.bronce.active{background:#fdba74;color:#022c22}
 
+.top-scorers{background:linear-gradient(135deg,rgba(239,68,68,.08),rgba(245,158,11,.06));border:1px solid rgba(239,68,68,.25);border-radius:16px;padding:14px;margin-bottom:14px}
+.top-scorers-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.top-scorers-title{font-size:14px;font-weight:900;letter-spacing:1px;color:#f87171}
+.top-scorers-badge{font-size:10px;padding:3px 8px;border-radius:99px;background:rgba(239,68,68,.3);color:#fca5a5;font-weight:800}
+.scorer-row{display:flex;align-items:center;padding:8px 10px;margin-bottom:4px;background:rgba(0,0,0,.2);border-radius:10px;font-size:13px}
+.scorer-row .rank{width:24px;font-weight:900;color:var(--gold);text-align:center}
+.scorer-row .player-name{flex:1;font-weight:700}
+.scorer-row .team-name{font-size:11px;opacity:.6;margin-right:8px}
+.scorer-row .goals{font-weight:900;color:var(--gold);font-size:15px}
+
 .timer-bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:10px 0}
 .timer-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--gold));transition:width .3s}
 .half-indicator{text-align:center;font-size:12px;font-weight:800;letter-spacing:2px;color:var(--gold);margin-bottom:8px}
@@ -159,7 +168,7 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 <div id="cup-indicator" class="cup-indicator" style="display:none"></div>
 
 <div id="cup-tabs" class="cup-tabs" style="display:none">
-<button class="cup-tab oro" data-cup="oro" onclick="switchCupTab('oro')">🥇 ORO</button>
+<button class="cup-tab oro active" data-cup="oro" onclick="switchCupTab('oro')">🥇 ORO</button>
 <button class="cup-tab plata" data-cup="plata" onclick="switchCupTab('plata')">🥈 PLATA</button>
 <button class="cup-tab bronce" data-cup="bronce" onclick="switchCupTab('bronce')">🥉 BRONCE</button>
 </div>
@@ -189,6 +198,14 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 <thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>Dif</th><th>Pts</th></tr></thead>
 <tbody id="table-body"></tbody>
 </table>
+</div>
+
+<div class="top-scorers" id="top-scorers-panel" style="display:none">
+<div class="top-scorers-header">
+<div class="top-scorers-title" id="top-scorers-title">⚽ GOLEADORES</div>
+<div class="top-scorers-badge">TOP 5</div>
+</div>
+<div id="top-scorers-list"></div>
 </div>
 
 <div class="note" id="phase-note"></div>
@@ -288,11 +305,10 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v9';
+const KEY='lmcManager_v10';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
-// Fixture round-robin para N equipos (con bye si es impar)
 function makeRoundRobin(teamIds){
   const n=teamIds.length;
   const isOdd=n%2===1;
@@ -337,8 +353,8 @@ function generateMatchEvents(hTeam, hLineup, aTeam, aLineup){
   const hGP=0.018*(hOvr/70),aGP=0.015*(aOvr/70),hCP=0.06*(hOvr/70),aCP=0.05*(aOvr/70),cP=0.008;
   let hG=0,aG=0;
   for(let min=1;min<=90;min++){
-    if(Math.random()<hGP && hAtk.length>0){const s=hAtk[Math.floor(Math.random()*hAtk.length)];events.push({min,type:'goal',team:'home',player:s.name,teamName:hTeam.short});hG++;}
-    if(Math.random()<aGP && aAtk.length>0){const s=aAtk[Math.floor(Math.random()*aAtk.length)];events.push({min,type:'goal',team:'away',player:s.name,teamName:aTeam.short});aG++;}
+    if(Math.random()<hGP && hAtk.length>0){const s=hAtk[Math.floor(Math.random()*hAtk.length)];events.push({min,type:'goal',team:'home',player:s.name,teamName:hTeam.short,teamId:hTeam.id});hG++;}
+    if(Math.random()<aGP && aAtk.length>0){const s=aAtk[Math.floor(Math.random()*aAtk.length)];events.push({min,type:'goal',team:'away',player:s.name,teamName:aTeam.short,teamId:aTeam.id});aG++;}
     if(Math.random()<hCP && hAtk.length>0){const s=hAtk[Math.floor(Math.random()*hAtk.length)];const o=['Tiro de '+s.name+' que se va afuera','Atajada del arquero ante remate de '+s.name,s.name+' remata y pega en el palo','Gran chance de '+s.name+' pero no convierte'];events.push({min,type:'chance',team:'home',text:o[Math.floor(Math.random()*o.length)]});}
     if(Math.random()<aCP && aAtk.length>0){const s=aAtk[Math.floor(Math.random()*aAtk.length)];const o=['Tiro de '+s.name+' que se va afuera','Atajada del arquero ante remate de '+s.name,s.name+' remata y pega en el palo','Gran chance de '+s.name+' pero no convierte'];events.push({min,type:'chance',team:'away',text:o[Math.floor(Math.random()*o.length)]});}
     if(Math.random()<cP){
@@ -371,7 +387,7 @@ function applyResult(table,h,a,hg,ag){
 }
 
 function newGame(tid){
-  G={teamId:tid,fecha:0,phase:'liga',fixture:makeLigaFixture(),table:{},lineup:defaultLineup(tid),matchResults:[],champion:null,cupPhase:false,cups:null,cupFecha:0,activeCupTab:'oro'};
+  G={teamId:tid,fecha:0,phase:'liga',fixture:makeLigaFixture(),table:{},lineup:defaultLineup(tid),matchResults:[],champion:null,cupPhase:false,cups:null,cupFecha:0,activeCupTab:'oro',topScorers:[]};
   TEAMS.forEach(t=>G.table[t.id]={j:0,g:0,gc:0,pts:0});
   save();show('v-dash');renderDash();
 }
@@ -413,20 +429,50 @@ function getOrdered(table){
   });
 }
 
+function getTopScorers(scorers,limit=5){
+  return scorers.slice().sort((a,b)=>b.goals-a.goals).slice(0,limit);
+}
+
+function renderTopScorers(){
+  const panel=document.getElementById('top-scorers-panel');
+  const list=document.getElementById('top-scorers-list');
+  const titleEl=document.getElementById('top-scorers-title');
+  
+  let scorers;
+  if(G.cupPhase && G.cups){
+    const myCup=getMyCup();
+    scorers=myCup.topScorers||[];
+    titleEl.textContent='⚽ GOLEADORES COPA '+myCup.name.toUpperCase();
+  }else{
+    scorers=G.topScorers||[];
+    titleEl.textContent='⚽ GOLEADORES LIGA';
+  }
+  
+  const top=getTopScorers(scorers,5);
+  if(top.length===0){panel.style.display='none';return;}
+  
+  list.innerHTML='';
+  top.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='scorer-row';
+    const team=TEAMS.find(t=>t.id===s.teamId);
+    div.innerHTML='<div class="rank">'+(i+1)+'</div><div class="player-name">'+s.name+'</div><div class="team-name">'+(team?team.short:'')+'</div><div class="goals">'+s.goals+'</div>';
+    list.appendChild(div);
+  });
+  panel.style.display='block';
+}
+
 function renderResultsPanel(){
   const panel=document.getElementById('results-panel');
   const list=document.getElementById('rp-list');
   const labelEl=document.getElementById('rp-label');
   
-  let round,results,isCup=false,cupName='';
+  let round,results;
   if(G.cupPhase && G.cups){
-    // Resultados de la fecha de copa actual
     const myCup=getMyCup();
     round=myCup.fixture[G.cupFecha];
     results=myCup.matchResults[G.cupFecha]||{};
-    isCup=true;
-    cupName=myCup.name;
-    labelEl.textContent='DE LA FECHA '+(G.cupFecha+1)+' · COPA '+cupName.toUpperCase();
+    labelEl.textContent='DE LA FECHA '+(G.cupFecha+1)+' · COPA '+myCup.name.toUpperCase();
   }else{
     let lastCompleted=-1;
     for(let i=G.fecha-1;i>=0;i--){if(G.matchResults[i] && Object.keys(G.matchResults[i]).length>0){lastCompleted=i;break;}}
@@ -465,7 +511,7 @@ function renderFixture(){
   const badgeEl=document.getElementById('fixture-badge');
   el.innerHTML='';
   
-  let round,results,isMyCup=false;
+  let round,results;
   if(G.cupPhase && G.cups){
     const myCup=getMyCup();
     round=myCup.fixture[G.cupFecha];
@@ -533,7 +579,7 @@ function renderTable(){
 
 function getMyCup(){
   if(!G.cups) return null;
-  return G.cups.find(c=>c.teams.includes(G.teamId));
+  return G.cups[G.activeCupTab];
 }
 
 function renderDash(){
@@ -565,7 +611,6 @@ function renderDash(){
     document.getElementById('d-pos').textContent=myPos+'°';
     document.getElementById('d-pts').textContent=myCup.table[G.teamId]?.pts||0;
     
-    // Actualizar tabs activos
     document.querySelectorAll('.cup-tab').forEach(tab=>{
       tab.classList.toggle('active',tab.dataset.cup===G.activeCupTab);
     });
@@ -611,6 +656,7 @@ function renderDash(){
   renderResultsPanel();
   renderFixture();
   renderTable();
+  renderTopScorers();
 }
 
 function showCupsIntro(){
@@ -635,12 +681,13 @@ function startCups(){
   const bronce=ordered.slice(12,19).map(t=>t.id);
   
   G.cups={
-    oro:{name:'Oro',teams:oro,fixture:makeRoundRobin(oro),table:{},matchResults:[],winner:null},
-    plata:{name:'Plata',teams:plata,fixture:makeRoundRobin(plata),table:{},matchResults:[],winner:null},
-    bronce:{name:'Bronce',teams:bronce,fixture:makeRoundRobin(bronce),table:{},matchResults:[],winner:null}
+    oro:{name:'Oro',teams:oro,fixture:makeRoundRobin(oro),table:{},matchResults:[],winner:null,topScorers:[]},
+    plata:{name:'Plata',teams:plata,fixture:makeRoundRobin(plata),table:{},matchResults:[],winner:null,topScorers:[]},
+    bronce:{name:'Bronce',teams:bronce,fixture:makeRoundRobin(bronce),table:{},matchResults:[],winner:null,topScorers:[]}
   };
   G.cupFecha=0;
   G.phase='cup';
+  G.activeCupTab='oro';
   save();
   renderDash();
 }
@@ -721,7 +768,6 @@ function startCupMatch(){
   const round=myCup.fixture[G.cupFecha];
   const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
   if(!myMatch||myMatch.away===-1){
-    // Bye o sin partido: avanzar fecha de copa
     G.cupFecha++;
     simAllCupsThisFecha();
     save();
@@ -814,6 +860,14 @@ function afterLigaMatch(){
   if(!G.matchResults[G.fecha]) G.matchResults[G.fecha]={};
   G.matchResults[G.fecha][h]={h:fH,a:fA};
   applyResult(G.table,h,a,fH,fA);
+  
+  // Actualizar goleadores
+  matchEvents.filter(e=>e.type==='goal').forEach(e=>{
+    const existing=G.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+    if(existing){existing.goals++;}
+    else{G.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+  });
+  
   simOthers();
   G.fecha++;save();
   if(G.fecha>=G.fixture.length){endSeason();}else{show('v-dash');renderDash();}
@@ -827,7 +881,14 @@ function afterCupMatch(){
   if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
   myCup.matchResults[G.cupFecha][h]={h:fH,a:fA};
   applyResult(myCup.table,h,a,fH,fA);
-  // Simular otros partidos de TODAS las copas en esta fecha
+  
+  // Actualizar goleadores de la copa
+  matchEvents.filter(e=>e.type==='goal').forEach(e=>{
+    const existing=myCup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+    if(existing){existing.goals++;}
+    else{myCup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+  });
+  
   simAllCupsThisFecha();
   G.cupFecha++;
   save();
@@ -844,6 +905,12 @@ function simAll(){
     const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
     applyResult(G.table,m.home,m.away,gen.hGoals,gen.aGoals);
     G.matchResults[G.fecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+    
+    gen.events.filter(e=>e.type==='goal').forEach(e=>{
+      const existing=G.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+      if(existing){existing.goals++;}
+      else{G.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+    });
   }
   G.fecha++;save();
   if(G.fecha>=G.fixture.length){endSeason();return;}
@@ -861,8 +928,13 @@ function simAllCup(){
     const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
     applyResult(myCup.table,m.home,m.away,gen.hGoals,gen.aGoals);
     myCup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+    
+    gen.events.filter(e=>e.type==='goal').forEach(e=>{
+      const existing=myCup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+      if(existing){existing.goals++;}
+      else{myCup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+    });
   }
-  // Simular otras copas también
   G.cups.forEach(cup=>{
     if(cup.name===myCup.name) return;
     const cRound=cup.fixture[G.cupFecha];
@@ -875,6 +947,12 @@ function simAllCup(){
       const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
       applyResult(cup.table,m.home,m.away,gen.hGoals,gen.aGoals);
       cup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+      
+      gen.events.filter(e=>e.type==='goal').forEach(e=>{
+        const existing=cup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+        if(existing){existing.goals++;}
+        else{cup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+      });
     }
   });
   G.cupFecha++;save();
@@ -882,7 +960,6 @@ function simAllCup(){
 }
 
 function simAllCupsThisFecha(){
-  // Simula todas las copas en la fecha actual (para los partidos que no jugué)
   G.cups.forEach(cup=>{
     const round=cup.fixture[G.cupFecha];
     if(!round) return;
@@ -894,6 +971,12 @@ function simAllCupsThisFecha(){
       const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
       applyResult(cup.table,m.home,m.away,gen.hGoals,gen.aGoals);
       cup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+      
+      gen.events.filter(e=>e.type==='goal').forEach(e=>{
+        const existing=cup.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+        if(existing){existing.goals++;}
+        else{cup.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+      });
     }
   });
 }
@@ -908,6 +991,12 @@ function simOthers(){
     const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
     applyResult(G.table,m.home,m.away,gen.hGoals,gen.aGoals);
     G.matchResults[G.fecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+    
+    gen.events.filter(e=>e.type==='goal').forEach(e=>{
+      const existing=G.topScorers.find(s=>s.name===e.player && s.teamId===e.teamId);
+      if(existing){existing.goals++;}
+      else{G.topScorers.push({name:e.player,teamId:e.teamId,goals:1});}
+    });
   }
 }
 
@@ -922,10 +1011,8 @@ function endSeason(){
 }
 
 function checkCupsEnd(){
-  // Verificar si todas las copas terminaron
   const allDone=Object.values(G.cups).every(c=>G.cupFecha>=c.fixture.length);
   if(allDone){
-    // Determinar campeón de cada copa
     Object.values(G.cups).forEach(cup=>{
       const ordered=getOrdered(cup.table).filter(t=>cup.teams.includes(t.id));
       cup.winner=ordered[0].id;
