@@ -305,7 +305,7 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v12';
+const KEY='lmcManager_v13';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
@@ -760,8 +760,6 @@ function startMatch(){
 function startCupMatch(){
   const myCup=getMyCup();
   const round=myCup.fixture[G.cupFecha];
-  
-  // Si la copa del usuario ya terminó, simular automáticamente todas las fechas restantes
   if(!round){
     const maxFecha=Math.max(...Object.values(G.cups).map(c=>c.fixture.length));
     while(G.cupFecha<maxFecha){
@@ -772,10 +770,7 @@ function startCupMatch(){
     checkCupsEnd();
     return;
   }
-  
   const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
-  
-  // Si no tengo partido en esta fecha (bye)
   if(!myMatch||myMatch.away===-1){
     simAllCupsThisFecha();
     G.cupFecha++;
@@ -783,7 +778,6 @@ function startCupMatch(){
     checkCupsEnd();
     return;
   }
-  
   const {home:h,away:a}=myMatch;
   const userHome=h===G.teamId;
   matchHTeam=TEAMS.find(t=>t.id===h);matchATeam=TEAMS.find(t=>t.id===a);
@@ -885,7 +879,6 @@ function afterCupMatch(){
   myCup.matchResults[G.cupFecha][h]={h:fH,a:fA};
   applyResult(myCup.table,h,a,fH,fA);
   addGoalsToScorers(myCup.topScorers, matchEvents);
-  // Simular las otras copas (la del usuario ya tiene su resultado)
   simOtherCupsThisFecha();
   G.cupFecha++;
   save();
@@ -912,8 +905,6 @@ function simAll(){
 function simAllCup(){
   const myCup=getMyCup();
   const round=myCup.fixture[G.cupFecha];
-  
-  // Si la copa del usuario ya terminó, simular todas las fechas restantes
   if(!round){
     const maxFecha=Math.max(...Object.values(G.cups).map(c=>c.fixture.length));
     while(G.cupFecha<maxFecha){
@@ -924,7 +915,6 @@ function simAllCup(){
     checkCupsEnd();
     return;
   }
-  
   if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
   for(const m of round){
     if(m.away===-1) continue;
@@ -936,12 +926,12 @@ function simAllCup(){
     addGoalsToScorers(myCup.topScorers, gen.events);
   }
   simOtherCupsThisFecha();
-  G.cupFecha++;save();
+  G.cupFecha++;
+  save();
   checkCupsEnd();
 }
 
 function simOtherCupsThisFecha(){
-  // Simula las copas que NO son la del usuario en la fecha actual
   const myCupName=getMyCup()?.name;
   G.cups.forEach(cup=>{
     if(cup.name===myCupName) return;
@@ -961,7 +951,6 @@ function simOtherCupsThisFecha(){
 }
 
 function simAllCupsThisFecha(){
-  // Simula TODAS las copas en la fecha actual
   G.cups.forEach(cup=>{
     const round=cup.fixture[G.cupFecha];
     if(!round) return;
