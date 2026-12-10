@@ -50,7 +50,7 @@ main{flex:1;padding:16px;max-width:620px;margin:0 auto;width:100%}
 h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:13px;margin-bottom:14px}
 .note{font-size:12px;opacity:.7;line-height:1.4;margin-top:14px;padding:12px;background:rgba(245,158,11,.1);border-radius:12px;border:1px solid rgba(245,158,11,.3)}
 
-/* Panel de resultados */
+/* Paneles */
 .results-panel{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(245,158,11,.08));border:1px solid rgba(16,185,129,.3);border-radius:16px;padding:14px;margin-bottom:14px;animation:slideIn .4s}
 @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -65,7 +65,6 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .result-row .score-box{flex:none;font-weight:900;font-size:15px;color:#fff;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:8px;min-width:70px;text-align:center}
 .result-row .bye-tag{font-size:11px;opacity:.6;font-style:italic}
 
-/* Partidos de la fecha */
 .fixture-panel{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(16,185,129,.06));border:1px solid rgba(59,130,246,.25);border-radius:16px;padding:14px;margin-bottom:14px}
 .fixture-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
 .fixture-title{font-size:14px;font-weight:900;letter-spacing:1px;color:#60a5fa}
@@ -81,7 +80,6 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .fixture-match .score-result{flex:none;font-weight:900;font-size:14px;color:var(--gold);background:rgba(0,0,0,.4);padding:4px 10px;border-radius:8px;min-width:70px;text-align:center}
 .fixture-match .bye-tag{font-size:11px;opacity:.6;font-style:italic}
 
-/* Tabla de posiciones */
 .standings-panel{background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(239,68,68,.06));border:1px solid rgba(245,158,11,.25);border-radius:16px;padding:14px;margin-bottom:14px}
 .standings-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
 .standings-title{font-size:14px;font-weight:900;letter-spacing:1px;color:var(--gold)}
@@ -106,7 +104,6 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .champion-banner h3{font-size:24px;font-weight:900;margin-bottom:6px}
 .champion-banner p{font-size:14px;font-weight:700}
 
-/* NUEVO: Panel de copas */
 .cups-intro{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(245,158,11,.1));border:2px solid var(--gold);border-radius:20px;padding:24px;margin:20px 0;text-align:center}
 .cups-intro h2{font-size:22px;color:var(--gold);margin-bottom:12px}
 .cups-intro p{font-size:14px;opacity:.8;margin-bottom:16px}
@@ -114,6 +111,16 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .cup-card.my-cup{border:2px solid var(--g);background:rgba(16,185,129,.1)}
 .cup-card h4{font-size:16px;margin-bottom:8px;color:var(--gold)}
 .cup-card .teams-list{font-size:12px;opacity:.7;line-height:1.6}
+
+.cup-tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px;margin-bottom:14px}
+.cup-tab{flex:1;background:transparent;color:var(--ink);padding:9px 6px;font-size:13px;font-weight:800;border:none;border-radius:8px;cursor:pointer;font-family:inherit}
+.cup-tab.active{background:var(--g);color:#022c22}
+.cup-tab.oro{color:#fbbf24}
+.cup-tab.oro.active{background:#fbbf24;color:#022c22}
+.cup-tab.plata{color:#e5e7eb}
+.cup-tab.plata.active{background:#e5e7eb;color:#022c22}
+.cup-tab.bronce{color:#fdba74}
+.cup-tab.bronce.active{background:#fdba74;color:#022c22}
 
 .timer-bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:10px 0}
 .timer-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--gold));transition:width .3s}
@@ -131,14 +138,14 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 <button class="btn-back" onclick="resetGame()">← Cambiar equipo / reiniciar</button>
 <div class="card" style="text-align:center">
 <div id="d-name" style="color:var(--gold);font-weight:900;font-size:20px;margin-bottom:8px"></div>
-<div class="stat"><div><div class="sv" id="d-pos">-</div><div class="sl">Posición</div></div><div><div class="sv" id="d-pts">0</div><div class="sl">Puntos</div></div><div><div class="sv" id="d-f">1</div><div class="sl">Fecha</div></div></div>
+<div class="stat"><div><div class="sv" id="d-pos">-</div><div class="sl">Posición</div></div><div><div class="sv" id="d-pts">0</div><div class="sl">Puntos</div></div><div><div class="sv" id="d-f">1</div><div class="sl" id="d-fl">Fecha</div></div></div>
 <div id="d-next" style="opacity:.7;font-size:13px;margin-bottom:12px"></div>
 <button class="btn btn-primary" id="btn-play" onclick="goSquad()">Armar 11 y Jugar</button>
 <button class="btn btn-sec" onclick="simAll()">Simular fecha (sin jugar)</button>
 </div>
 
 <div id="champion-banner" class="champion-banner" style="display:none">
-<h3 id="champ-title">🏆 CAMPEÓN ANUAL</h3>
+<h3>🏆 CAMPEÓN ANUAL</h3>
 <p id="champ-name"></p>
 </div>
 
@@ -151,9 +158,15 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 
 <div id="cup-indicator" class="cup-indicator" style="display:none"></div>
 
+<div id="cup-tabs" class="cup-tabs" style="display:none">
+<button class="cup-tab oro" data-cup="oro" onclick="switchCupTab('oro')">🥇 ORO</button>
+<button class="cup-tab plata" data-cup="plata" onclick="switchCupTab('plata')">🥈 PLATA</button>
+<button class="cup-tab bronce" data-cup="bronce" onclick="switchCupTab('bronce')">🥉 BRONCE</button>
+</div>
+
 <div id="results-panel" class="results-panel" style="display:none">
 <div class="results-header">
-<div class="results-title">📊 RESULTADOS DE LA FECHA <span id="rp-num">1</span></div>
+<div class="results-title">📊 RESULTADOS <span id="rp-label">DE LA FECHA 1</span></div>
 <div class="results-badge">COMPLETA</div>
 </div>
 <div id="rp-list"></div>
@@ -161,7 +174,7 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 
 <div id="fixture-panel" class="fixture-panel">
 <div class="fixture-header">
-<div class="fixture-title">📅 PARTIDOS DE LA FECHA <span id="fixture-date-num">1</span></div>
+<div class="fixture-title" id="fixture-title">📅 PARTIDOS DE LA FECHA 1</div>
 <div class="fixture-badge" id="fixture-badge">PRÓXIMOS</div>
 </div>
 <div id="fixture-list"></div>
@@ -169,13 +182,11 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 
 <div class="standings-panel">
 <div class="standings-header">
-<div class="standings-title">📊 TABLA DE POSICIONES</div>
+<div class="standings-title" id="standings-title">📊 TABLA DE POSICIONES</div>
 <div class="standings-badge">ACTUALIZADA</div>
 </div>
 <table class="standings-table">
-<thead>
-<tr><th>#</th><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>Dif</th><th>Pts</th></tr>
-</thead>
+<thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>Dif</th><th>Pts</th></tr></thead>
 <tbody id="table-body"></tbody>
 </table>
 </div>
@@ -258,51 +269,43 @@ function processTeams(){
   return RAW.map(([id,name,short,c1,c2,players])=>{
     const processed=players.map(([n,pj,g,a,r])=>{
       let ovr=60;
-      if(pj>0){
-        const gpg=g/pj, apg=a/pj;
-        ovr+=gpg*8+apg*6+(pj/20)*5-(r/pj)*10;
-      }
+      if(pj>0){const gpg=g/pj,apg=a/pj;ovr+=gpg*8+apg*6+(pj/20)*5-(r/pj)*10;}
       ovr=Math.max(55,Math.min(95,Math.round(ovr)));
       return {name:n,pj,g,a,r,ovr,pos:null,yellow:0,red:false};
     });
     processed.sort((a,b)=>b.ovr-a.ovr);
     const n=processed.length;
-    const nDel=Math.min(4,Math.floor(n*.22));
-    const nVol=Math.min(6,Math.floor(n*.33));
-    const nDef=Math.min(6,Math.floor(n*.33));
+    const nDel=Math.min(4,Math.floor(n*.22)),nVol=Math.min(6,Math.floor(n*.33)),nDef=Math.min(6,Math.floor(n*.33));
     for(let i=0;i<nDel;i++) processed[i].pos='DEL';
     for(let i=nDel;i<nDel+nVol;i++) processed[i].pos='VOL';
     for(let i=nDel+nVol;i<nDel+nVol+nDef;i++) processed[i].pos='DEF';
     for(let i=nDel+nVol+nDef;i<n;i++) processed[i].pos='ARQ';
     let arqCount=processed.filter(p=>p.pos==='ARQ').length;
-    if(arqCount<2){
-      for(let i=nDel+nVol+nDef-1;i>=0&&arqCount<2;i--){
-        if(processed[i].pos==='DEF'){processed[i].pos='ARQ';arqCount++;}
-      }
-    }
+    if(arqCount<2){for(let i=nDel+nVol+nDef-1;i>=0&&arqCount<2;i--){if(processed[i].pos==='DEF'){processed[i].pos='ARQ';arqCount++;}}}
     return {id,name,short,c1,c2,players:processed};
   });
 }
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v8';
+const KEY='lmcManager_v9';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
-function makeFixture(){
-  const n=TEAMS.length;
-  const teamIds=TEAMS.map(t=>t.id);
-  const slots=[...teamIds, -1];
-  const total=20;
+// Fixture round-robin para N equipos (con bye si es impar)
+function makeRoundRobin(teamIds){
+  const n=teamIds.length;
+  const isOdd=n%2===1;
+  const slots=isOdd?[...teamIds,-1]:[...teamIds];
+  const total=isOdd?n+1:n;
   const rounds=[];
-  for(let r=0;r<n;r++){
+  const numRounds=isOdd?n:n-1;
+  for(let r=0;r<numRounds;r++){
     const arr=slots.slice();
     if(r>0){const last=arr.pop();arr.splice(1,0,last);}
     const matches=[];
     for(let i=0;i<total/2;i++){
-      const home=arr[i];
-      const away=arr[total-1-i];
+      const home=arr[i],away=arr[total-1-i];
       if(home===-1||away===-1){
         const real=home===-1?away:home;
         matches.push({home:real,away:-1});
@@ -315,92 +318,60 @@ function makeFixture(){
   return rounds;
 }
 
+function makeLigaFixture(){
+  const teamIds=TEAMS.map(t=>t.id);
+  return makeRoundRobin(teamIds);
+}
+
 function avgOvr(team, lineup){
   const ps=lineup.map(i=>team.players[i]);
   return ps.reduce((s,p)=>s+p.ovr,0)/ps.length;
 }
 
 function generateMatchEvents(hTeam, hLineup, aTeam, aLineup){
-  const hOvr=avgOvr(hTeam,hLineup);
-  const aOvr=avgOvr(aTeam,aLineup);
+  const hOvr=avgOvr(hTeam,hLineup),aOvr=avgOvr(aTeam,aLineup);
   const events=[];
-  const hPlayers=hLineup.map(i=>hTeam.players[i]);
-  const aPlayers=aLineup.map(i=>aTeam.players[i]);
-  const hAttackers=hPlayers.filter(p=>p.pos==='DEL'||p.pos==='VOL');
-  const aAttackers=aPlayers.filter(p=>p.pos==='DEL'||p.pos==='VOL');
-  const hDefenders=hPlayers.filter(p=>p.pos==='DEF'||p.pos==='VOL');
-  const aDefenders=aPlayers.filter(p=>p.pos==='DEF'||p.pos==='VOL');
-  const hGoalProb=0.018*(hOvr/70);
-  const aGoalProb=0.015*(aOvr/70);
-  const hChanceProb=0.06*(hOvr/70);
-  const aChanceProb=0.05*(aOvr/70);
-  const cardProb=0.008;
-  let hGoals=0, aGoals=0;
+  const hPlayers=hLineup.map(i=>hTeam.players[i]),aPlayers=aLineup.map(i=>aTeam.players[i]);
+  const hAtk=hPlayers.filter(p=>p.pos==='DEL'||p.pos==='VOL'),aAtk=aPlayers.filter(p=>p.pos==='DEL'||p.pos==='VOL');
+  const hDef=hPlayers.filter(p=>p.pos==='DEF'||p.pos==='VOL'),aDef=aPlayers.filter(p=>p.pos==='DEF'||p.pos==='VOL');
+  const hGP=0.018*(hOvr/70),aGP=0.015*(aOvr/70),hCP=0.06*(hOvr/70),aCP=0.05*(aOvr/70),cP=0.008;
+  let hG=0,aG=0;
   for(let min=1;min<=90;min++){
-    if(Math.random()<hGoalProb && hAttackers.length>0){
-      const scorer=hAttackers[Math.floor(Math.random()*hAttackers.length)];
-      events.push({min,type:'goal',team:'home',player:scorer.name,teamName:hTeam.short});
-      hGoals++;
-    }
-    if(Math.random()<aGoalProb && aAttackers.length>0){
-      const scorer=aAttackers[Math.floor(Math.random()*aAttackers.length)];
-      events.push({min,type:'goal',team:'away',player:scorer.name,teamName:aTeam.short});
-      aGoals++;
-    }
-    if(Math.random()<hChanceProb && hAttackers.length>0){
-      const shooter=hAttackers[Math.floor(Math.random()*hAttackers.length)];
-      const outcomes=['Tiro de '+shooter.name+' que se va afuera','Atajada del arquero ante remate de '+shooter.name,shooter.name+' remata y pega en el palo','Gran chance de '+shooter.name+' pero no convierte'];
-      events.push({min,type:'chance',team:'home',text:outcomes[Math.floor(Math.random()*outcomes.length)]});
-    }
-    if(Math.random()<aChanceProb && aAttackers.length>0){
-      const shooter=aAttackers[Math.floor(Math.random()*aAttackers.length)];
-      const outcomes=['Tiro de '+shooter.name+' que se va afuera','Atajada del arquero ante remate de '+shooter.name,shooter.name+' remata y pega en el palo','Gran chance de '+shooter.name+' pero no convierte'];
-      events.push({min,type:'chance',team:'away',text:outcomes[Math.floor(Math.random()*outcomes.length)]});
-    }
-    if(Math.random()<cardProb){
-      const isHome=Math.random()<0.5;
-      const pool=isHome?[...hDefenders,...hAttackers]:[...aDefenders,...aAttackers];
+    if(Math.random()<hGP && hAtk.length>0){const s=hAtk[Math.floor(Math.random()*hAtk.length)];events.push({min,type:'goal',team:'home',player:s.name,teamName:hTeam.short});hG++;}
+    if(Math.random()<aGP && aAtk.length>0){const s=aAtk[Math.floor(Math.random()*aAtk.length)];events.push({min,type:'goal',team:'away',player:s.name,teamName:aTeam.short});aG++;}
+    if(Math.random()<hCP && hAtk.length>0){const s=hAtk[Math.floor(Math.random()*hAtk.length)];const o=['Tiro de '+s.name+' que se va afuera','Atajada del arquero ante remate de '+s.name,s.name+' remata y pega en el palo','Gran chance de '+s.name+' pero no convierte'];events.push({min,type:'chance',team:'home',text:o[Math.floor(Math.random()*o.length)]});}
+    if(Math.random()<aCP && aAtk.length>0){const s=aAtk[Math.floor(Math.random()*aAtk.length)];const o=['Tiro de '+s.name+' que se va afuera','Atajada del arquero ante remate de '+s.name,s.name+' remata y pega en el palo','Gran chance de '+s.name+' pero no convierte'];events.push({min,type:'chance',team:'away',text:o[Math.floor(Math.random()*o.length)]});}
+    if(Math.random()<cP){
+      const isH=Math.random()<0.5;
+      const pool=isH?[...hDef,...hAtk]:[...aDef,...aAtk];
       if(pool.length>0){
-        const player=pool[Math.floor(Math.random()*pool.length)];
-        if(!player.red){
-          player.yellow++;
-          events.push({min,type:'yellow',team:isHome?'home':'away',player:player.name,teamName:isHome?hTeam.short:aTeam.short});
-          if(player.yellow>=2){
-            player.red=true;
-            events.push({min,type:'red',team:isHome?'home':'away',player:player.name,teamName:isHome?hTeam.short:aTeam.short,text:'Segunda amarilla'});
-          }
-        }
+        const p=pool[Math.floor(Math.random()*pool.length)];
+        if(!p.red){p.yellow++;events.push({min,type:'yellow',team:isH?'home':'away',player:p.name,teamName:isH?hTeam.short:aTeam.short});
+          if(p.yellow>=2){p.red=true;events.push({min,type:'red',team:isH?'home':'away',player:p.name,teamName:isH?hTeam.short:aTeam.short,text:'Segunda amarilla'});}}
       }
     }
     if(Math.random()<0.001){
-      const isHome=Math.random()<0.5;
-      const pool=isHome?hDefenders:aDefenders;
-      if(pool.length>0){
-        const player=pool[Math.floor(Math.random()*pool.length)];
-        if(!player.red){
-          player.red=true;
-          events.push({min,type:'red',team:isHome?'home':'away',player:player.name,teamName:isHome?hTeam.short:aTeam.short,text:'Expulsado por juego brusco'});
-        }
-      }
+      const isH=Math.random()<0.5;const pool=isH?hDef:aDef;
+      if(pool.length>0){const p=pool[Math.floor(Math.random()*pool.length)];if(!p.red){p.red=true;events.push({min,type:'red',team:isH?'home':'away',player:p.name,teamName:isH?hTeam.short:aTeam.short,text:'Expulsado por juego brusco'});}}
     }
   }
   events.sort((a,b)=>a.min-b.min);
-  return {events,hGoals,aGoals};
+  return {events,hGoals:hG,aGoals:aG};
 }
 
-function applyResult(h,a,hg,ag){
-  if(!G.table[h]) G.table[h]={j:0,g:0,gc:0,pts:0};
-  if(!G.table[a]) G.table[a]={j:0,g:0,gc:0,pts:0};
-  G.table[h].j++;G.table[a].j++;
-  G.table[h].g+=hg;G.table[a].g+=ag;
-  G.table[h].gc+=ag;G.table[a].gc+=hg;
-  if(hg>ag) G.table[h].pts+=3;
-  else if(ag>hg) G.table[a].pts+=3;
-  else{G.table[h].pts++;G.table[a].pts++;}
+function applyResult(table,h,a,hg,ag){
+  if(!table[h]) table[h]={j:0,g:0,gc:0,pts:0};
+  if(!table[a]) table[a]={j:0,g:0,gc:0,pts:0};
+  table[h].j++;table[a].j++;
+  table[h].g+=hg;table[a].g+=ag;
+  table[h].gc+=ag;table[a].gc+=hg;
+  if(hg>ag) table[h].pts+=3;
+  else if(ag>hg) table[a].pts+=3;
+  else{table[h].pts++;table[a].pts++;}
 }
 
 function newGame(tid){
-  G={teamId:tid,fecha:0,phase:'liga',fixture:makeFixture(),table:{},lineup:defaultLineup(tid),cup:null,matchResults:[],champion:null,cups:null,cupsPhase:false};
+  G={teamId:tid,fecha:0,phase:'liga',fixture:makeLigaFixture(),table:{},lineup:defaultLineup(tid),matchResults:[],champion:null,cupPhase:false,cups:null,cupFecha:0,activeCupTab:'oro'};
   TEAMS.forEach(t=>G.table[t.id]={j:0,g:0,gc:0,pts:0});
   save();show('v-dash');renderDash();
 }
@@ -421,11 +392,7 @@ function defaultLineup(tid){
   return lineup;
 }
 
-function show(id){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo(0,0);
-}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
 
 function renderTeams(){
   const el=document.getElementById('teams');el.innerHTML='';
@@ -436,21 +403,39 @@ function renderTeams(){
   });
 }
 
+function getOrdered(table){
+  return TEAMS.slice().sort((a,b)=>{
+    const ta=table[a.id]||{pts:0,g:0,gc:0},tb=table[b.id]||{pts:0,g:0,gc:0};
+    if(tb.pts!==ta.pts) return tb.pts-ta.pts;
+    const db=tb.g-tb.gc,da=ta.g-ta.gc;
+    if(db!==da) return db-da;
+    return tb.g-ta.g;
+  });
+}
+
 function renderResultsPanel(){
   const panel=document.getElementById('results-panel');
   const list=document.getElementById('rp-list');
-  const numEl=document.getElementById('rp-num');
-  let lastCompleted=-1;
-  for(let i=G.fecha-1;i>=0;i--){
-    if(G.matchResults[i] && Object.keys(G.matchResults[i]).length>0){
-      lastCompleted=i;
-      break;
-    }
+  const labelEl=document.getElementById('rp-label');
+  
+  let round,results,isCup=false,cupName='';
+  if(G.cupPhase && G.cups){
+    // Resultados de la fecha de copa actual
+    const myCup=getMyCup();
+    round=myCup.fixture[G.cupFecha];
+    results=myCup.matchResults[G.cupFecha]||{};
+    isCup=true;
+    cupName=myCup.name;
+    labelEl.textContent='DE LA FECHA '+(G.cupFecha+1)+' · COPA '+cupName.toUpperCase();
+  }else{
+    let lastCompleted=-1;
+    for(let i=G.fecha-1;i>=0;i--){if(G.matchResults[i] && Object.keys(G.matchResults[i]).length>0){lastCompleted=i;break;}}
+    if(lastCompleted<0){panel.style.display='none';return;}
+    round=G.fixture[lastCompleted];
+    results=G.matchResults[lastCompleted];
+    labelEl.textContent='DE LA FECHA '+(lastCompleted+1);
   }
-  if(lastCompleted<0){panel.style.display='none';return;}
-  const round=G.fixture[lastCompleted];
-  const results=G.matchResults[lastCompleted];
-  numEl.textContent=lastCompleted+1;
+  
   list.innerHTML='';
   round.forEach(m=>{
     const div=document.createElement('div');
@@ -460,13 +445,11 @@ function renderResultsPanel(){
       const team=TEAMS.find(t=>t.id===m.home);
       div.innerHTML='<div class="team home" style="flex:1;text-align:center"><span class="bye-tag">🟢 '+team.name+' descansa</span></div>';
     }else{
-      const home=TEAMS.find(t=>t.id===m.home);
-      const away=TEAMS.find(t=>t.id===m.away);
+      const home=TEAMS.find(t=>t.id===m.home),away=TEAMS.find(t=>t.id===m.away);
       const res=results[m.home];
       if(res){
-        const hWon=res.h>res.a;
-        const aWon=res.a>res.h;
-        div.innerHTML='<div class="team home'+(hWon?' winner':'')+'">'+home.name+'</div><div class="score-box">'+res.h+' - '+res.a+'</div><div class="team away'+(aWon?' winner':'')+'">'+away.name+'</div>';
+        const hW=res.h>res.a,aW=res.a>res.h;
+        div.innerHTML='<div class="team home'+(hW?' winner':'')+'">'+home.name+'</div><div class="score-box">'+res.h+' - '+res.a+'</div><div class="team away'+(aW?' winner':'')+'">'+away.name+'</div>';
       }else{
         div.innerHTML='<div class="team home">'+home.name+'</div><div class="score-box">vs</div><div class="team away">'+away.name+'</div>';
       }
@@ -477,11 +460,25 @@ function renderResultsPanel(){
 }
 
 function renderFixture(){
-  const round=G.fixture[G.fecha];
-  document.getElementById('fixture-date-num').textContent=G.fecha+1;
   const el=document.getElementById('fixture-list');
+  const titleEl=document.getElementById('fixture-title');
+  const badgeEl=document.getElementById('fixture-badge');
   el.innerHTML='';
-  const results=G.matchResults[G.fecha]||{};
+  
+  let round,results,isMyCup=false;
+  if(G.cupPhase && G.cups){
+    const myCup=getMyCup();
+    round=myCup.fixture[G.cupFecha];
+    results=myCup.matchResults[G.cupFecha]||{};
+    titleEl.textContent='📅 PARTIDOS COPA '+myCup.name.toUpperCase()+' · FECHA '+(G.cupFecha+1);
+    badgeEl.textContent='FECHA '+(G.cupFecha+1)+'/'+myCup.fixture.length;
+  }else{
+    round=G.fixture[G.fecha];
+    results=G.matchResults[G.fecha]||{};
+    titleEl.textContent='📅 PARTIDOS DE LA FECHA '+(G.fecha+1);
+    badgeEl.textContent='PRÓXIMOS';
+  }
+  
   round.forEach(m=>{
     const div=document.createElement('div');
     const isMyMatch=(m.home===G.teamId||m.away===G.teamId);
@@ -490,13 +487,11 @@ function renderFixture(){
       const team=TEAMS.find(t=>t.id===m.home);
       div.innerHTML='<div class="team home" style="flex:1;text-align:center"><span class="bye-tag">🟢 '+team.name+' descansa</span></div>';
     }else{
-      const home=TEAMS.find(t=>t.id===m.home);
-      const away=TEAMS.find(t=>t.id===m.away);
+      const home=TEAMS.find(t=>t.id===m.home),away=TEAMS.find(t=>t.id===m.away);
       const res=results[m.home];
       if(res){
-        const hWon=res.h>res.a;
-        const aWon=res.a>res.h;
-        div.innerHTML='<div class="team home'+(hWon?' winner':'')+'">'+home.name+'</div><div class="score-result">'+res.h+' - '+res.a+'</div><div class="team away'+(aWon?' winner':'')+'">'+away.name+'</div>';
+        const hW=res.h>res.a,aW=res.a>res.h;
+        div.innerHTML='<div class="team home'+(hW?' winner':'')+'">'+home.name+'</div><div class="score-result">'+res.h+' - '+res.a+'</div><div class="team away'+(aW?' winner':'')+'">'+away.name+'</div>';
       }else{
         div.innerHTML='<div class="team home">'+home.name+'</div><div class="vs-text">vs</div><div class="team away">'+away.name+'</div>';
       }
@@ -506,11 +501,24 @@ function renderFixture(){
 }
 
 function renderTable(){
-  const ordered=getOrdered();
   const tbody=document.getElementById('table-body');
+  const titleEl=document.getElementById('standings-title');
   tbody.innerHTML='';
+  
+  let ordered,table;
+  if(G.cupPhase && G.cups){
+    const myCup=getMyCup();
+    ordered=getOrdered(myCup.table).filter(t=>myCup.teams.includes(t.id));
+    table=myCup.table;
+    titleEl.textContent='📊 TABLA COPA '+myCup.name.toUpperCase();
+  }else{
+    ordered=getOrdered(G.table);
+    table=G.table;
+    titleEl.textContent='📊 TABLA DE POSICIONES';
+  }
+  
   ordered.forEach((t,i)=>{
-    const s=G.table[t.id]||{j:0,g:0,gc:0,pts:0};
+    const s=table[t.id]||{j:0,g:0,gc:0,pts:0};
     const isMe=t.id===G.teamId;
     const tr=document.createElement('tr');
     tr.className=isMe?'my-team':'';
@@ -523,44 +531,47 @@ function renderTable(){
   });
 }
 
+function getMyCup(){
+  if(!G.cups) return null;
+  return G.cups.find(c=>c.teams.includes(G.teamId));
+}
+
 function renderDash(){
   const t=TEAMS.find(x=>x.id===G.teamId);
   document.getElementById('d-name').textContent=t.name;
-  const ordered=getOrdered();
-  const pos=ordered.findIndex(x=>x.id===G.teamId)+1;
-  document.getElementById('d-pos').textContent=pos+'°';
-  document.getElementById('d-pts').textContent=G.table[G.teamId]?.pts||0;
-  document.getElementById('d-f').textContent=(G.fecha+1)+'/'+G.fixture.length;
   
   const champBanner=document.getElementById('champion-banner');
-  if(G.champion){
-    champBanner.style.display='block';
-    document.getElementById('champ-name').textContent=G.champion.name+' · '+G.champion.pts+' puntos';
-  }else{champBanner.style.display='none';}
+  if(G.champion){champBanner.style.display='block';document.getElementById('champ-name').textContent=G.champion.name+' · '+G.champion.pts+' puntos';}
+  else{champBanner.style.display='none';}
   
-  // Mostrar intro de copas si estamos en fase de copas
   const cupsIntro=document.getElementById('cups-intro');
   const cupIndicator=document.getElementById('cup-indicator');
-  if(G.cupsPhase && !G.cups){
+  const cupTabs=document.getElementById('cup-tabs');
+  
+  if(G.cupPhase && !G.cups){
     cupsIntro.style.display='block';
     cupIndicator.style.display='none';
+    cupTabs.style.display='none';
     showCupsIntro();
-  }else if(G.cups){
+  }else if(G.cupPhase && G.cups){
     cupsIntro.style.display='none';
     cupIndicator.style.display='block';
-    const myCup=G.cups.find(c=>c.teams.includes(G.teamId));
-    cupIndicator.innerHTML='🏆 Estás en la <b>Copa de '+myCup.name+'</b> · Ronda: '+(myCup.round===0?'Cuartos':myCup.round===1?'Semifinal':'Final');
-    document.getElementById('fixture-badge').textContent='COPA DE '+myCup.name.toUpperCase();
-  }else{
-    cupsIntro.style.display='none';
-    cupIndicator.style.display='none';
-    document.getElementById('fixture-badge').textContent='PRÓXIMOS';
-  }
-  
-  if(G.phase==='liga'){
-    const round=G.fixture[G.fecha];
-    const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
+    cupTabs.style.display='flex';
+    const myCup=getMyCup();
+    cupIndicator.innerHTML='🏆 Estás en la <b>Copa de '+myCup.name+'</b> · Fecha '+(G.cupFecha+1)+'/'+myCup.fixture.length;
+    document.getElementById('d-fl').textContent='Fecha Copa';
+    document.getElementById('d-f').textContent=(G.cupFecha+1)+'/'+myCup.fixture.length;
+    const myPos=getOrdered(myCup.table).filter(x=>myCup.teams.includes(x.id)).findIndex(x=>x.id===G.teamId)+1;
+    document.getElementById('d-pos').textContent=myPos+'°';
+    document.getElementById('d-pts').textContent=myCup.table[G.teamId]?.pts||0;
+    
+    // Actualizar tabs activos
+    document.querySelectorAll('.cup-tab').forEach(tab=>{
+      tab.classList.toggle('active',tab.dataset.cup===G.activeCupTab);
+    });
+    
     const nx=document.getElementById('d-next');
+    const myMatch=myCup.fixture[G.cupFecha]?.find(m=>m.home===G.teamId||m.away===G.teamId);
     if(myMatch){
       if(myMatch.away===-1){nx.textContent='Fecha de descanso (bye)';}
       else{
@@ -570,15 +581,32 @@ function renderDash(){
       }
     }
     document.getElementById('btn-play').style.display='block';
-    document.getElementById('phase-note').textContent='Fase regular: 19 fechas. Top 6→Oro, 7-12→Plata, 13-19→Bronce.';
-  }else if(G.phase==='cup'){
-    document.getElementById('d-next').textContent='Copa de '+G.cups.find(c=>c.teams.includes(G.teamId)).name;
-    document.getElementById('btn-play').style.display='block';
-    document.getElementById('phase-note').textContent='Fase de copas eliminatórias.';
+    document.getElementById('phase-note').textContent='Fase de copas: todos contra todos dentro de cada subgrupo. El que más puntos sume, campeón de su copa.';
   }else{
-    document.getElementById('d-next').textContent='';
-    document.getElementById('btn-play').style.display='none';
-    document.getElementById('phase-note').textContent='Temporada terminada.';
+    cupsIntro.style.display='none';
+    cupIndicator.style.display='none';
+    cupTabs.style.display='none';
+    document.getElementById('d-fl').textContent='Fecha';
+    document.getElementById('d-f').textContent=(G.fecha+1)+'/'+G.fixture.length;
+    const ordered=getOrdered(G.table);
+    const pos=ordered.findIndex(x=>x.id===G.teamId)+1;
+    document.getElementById('d-pos').textContent=pos+'°';
+    document.getElementById('d-pts').textContent=G.table[G.teamId]?.pts||0;
+    if(G.phase==='liga'){
+      const round=G.fixture[G.fecha];
+      const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
+      const nx=document.getElementById('d-next');
+      if(myMatch){
+        if(myMatch.away===-1){nx.textContent='Fecha de descanso (bye)';}
+        else{const opp=myMatch.home===G.teamId?myMatch.away:myMatch.home;const oppTeam=TEAMS.find(x=>x.id===opp);nx.textContent='Próximo: vs '+oppTeam.name+(myMatch.home===G.teamId?' (Local)':' (Visita)');}
+      }
+      document.getElementById('btn-play').style.display='block';
+      document.getElementById('phase-note').textContent='Fase regular: 19 fechas. Top 6→Oro, 7-12→Plata, 13-19→Bronce.';
+    }else{
+      document.getElementById('d-next').textContent='';
+      document.getElementById('btn-play').style.display='none';
+      document.getElementById('phase-note').textContent='Temporada terminada.';
+    }
   }
   renderResultsPanel();
   renderFixture();
@@ -586,72 +614,40 @@ function renderDash(){
 }
 
 function showCupsIntro(){
-  const ordered=getOrdered();
+  const ordered=getOrdered(G.table);
   const myPos=ordered.findIndex(x=>x.id===G.teamId)+1;
-  const oro=ordered.slice(0,6);
-  const plata=ordered.slice(6,12);
-  const bronce=ordered.slice(12,19);
+  const oro=ordered.slice(0,6),plata=ordered.slice(6,12),bronce=ordered.slice(12,19);
   const myCup=myPos<=6?'Oro':myPos<=12?'Plata':'Bronce';
-  
-  document.getElementById('cups-intro-text').innerHTML='Tu equipo terminó <b>'+myPos+'°</b> y participará en la <b>Copa de '+myCup+'</b>.<br>Los 19 equipos se dividen en 3 copas eliminatórias.';
-  
-  const list=document.getElementById('cups-list');
-  list.innerHTML='';
+  document.getElementById('cups-intro-text').innerHTML='Tu equipo terminó <b>'+myPos+'°</b> y participará en la <b>Copa de '+myCup+'</b>.<br>Cada copa es todos contra todos a una sola vuelta. El que más puntos sume, campeón.';
+  const list=document.getElementById('cups-list');list.innerHTML='';
   [['Oro',oro],['Plata',plata],['Bronce',bronce]].forEach(([name,teams])=>{
     const div=document.createElement('div');
     div.className='cup-card'+(name===myCup?' my-cup':'');
-    div.innerHTML='<h4>🏆 Copa de '+name+'</h4><div class="teams-list">'+teams.map((t,i)=>(i+1)+'. '+t.name).join('<br>')+'</div>';
+    div.innerHTML='<h4>🏆 Copa de '+name+' ('+teams.length+' equipos)</h4><div class="teams-list">'+teams.map((t,i)=>(i+1)+'. '+t.name).join('<br>')+'</div>';
     list.appendChild(div);
   });
 }
 
 function startCups(){
-  const ordered=getOrdered();
+  const ordered=getOrdered(G.table);
   const oro=ordered.slice(0,6).map(t=>t.id);
   const plata=ordered.slice(6,12).map(t=>t.id);
   const bronce=ordered.slice(12,19).map(t=>t.id);
   
-  G.cups=[
-    {name:'Oro',teams:oro,round:0,bracket:buildBracket(oro),results:{},winner:null},
-    {name:'Plata',teams:plata,round:0,bracket:buildBracket(plata),results:{},winner:null},
-    {name:'Bronce',teams:bronce,round:0,bracket:buildBracket(bronce),results:{},winner:null}
-  ];
+  G.cups={
+    oro:{name:'Oro',teams:oro,fixture:makeRoundRobin(oro),table:{},matchResults:[],winner:null},
+    plata:{name:'Plata',teams:plata,fixture:makeRoundRobin(plata),table:{},matchResults:[],winner:null},
+    bronce:{name:'Bronce',teams:bronce,fixture:makeRoundRobin(bronce),table:{},matchResults:[],winner:null}
+  };
+  G.cupFecha=0;
   G.phase='cup';
-  G.cupsPhase=true;
   save();
   renderDash();
 }
 
-function buildBracket(teamIds){
-  // Crear bracket de eliminación directa
-  // 6 equipos: 2 bye en cuartos, 4 juegan cuartos
-  // 7 equipos: 1 bye en cuartos, 6 juegan cuartos
-  const n=teamIds.length;
-  const bracket=[];
-  if(n===6){
-    // 1 vs 6, 2 vs 5, 3 vs 4 (todos juegan, no hay bye)
-    bracket.push([teamIds[0],teamIds[5]]);
-    bracket.push([teamIds[1],teamIds[4]]);
-    bracket.push([teamIds[2],teamIds[3]]);
-  }else if(n===7){
-    // 1 tiene bye, 2-7 juegan
-    bracket.push([-1,teamIds[0]]); // bye
-    bracket.push([teamIds[1],teamIds[6]]);
-    bracket.push([teamIds[2],teamIds[5]]);
-    bracket.push([teamIds[3],teamIds[4]]);
-  }
-  return bracket;
-}
-
-function getOrdered(){
-  return TEAMS.slice().sort((a,b)=>{
-    const ta=G.table[a.id]||{pts:0,g:0,gc:0};
-    const tb=G.table[b.id]||{pts:0,g:0,gc:0};
-    if(tb.pts!==ta.pts) return tb.pts-ta.pts;
-    const db=tb.g-tb.gc, da=ta.g-ta.gc;
-    if(db!==da) return db-da;
-    return tb.g-ta.g;
-  });
+function switchCupTab(cupName){
+  G.activeCupTab=cupName;
+  renderDash();
 }
 
 function goSquad(){
@@ -665,20 +661,17 @@ function renderSquad(){
   const team=TEAMS.find(t=>t.id===G.teamId);
   const el=document.getElementById('squad');el.innerHTML='';
   const sorted=team.players.map((p,i)=>({p,i})).sort((a,b)=>{
-    const aTit=G.lineup.includes(a.i)?1:0;
-    const bTit=G.lineup.includes(b.i)?1:0;
-    if(bTit!==aTit) return bTit-aTit;
-    const posOrder={ARQ:0,DEF:1,VOL:2,DEL:3};
-    if(posOrder[a.p.pos]!==posOrder[b.p.pos]) return posOrder[a.p.pos]-posOrder[b.p.pos];
+    const aT=G.lineup.includes(a.i)?1:0,bT=G.lineup.includes(b.i)?1:0;
+    if(bT!==aT) return bT-aT;
+    const po={ARQ:0,DEF:1,VOL:2,DEL:3};
+    if(po[a.p.pos]!==po[b.p.pos]) return po[a.p.pos]-po[b.p.pos];
     return b.p.ovr-a.p.ovr;
   });
   sorted.forEach(({p,i})=>{
-    const isTit=G.lineup.includes(i);
-    const d=document.createElement('div');d.className='prow'+(isTit?' tit':'');
-    let cardInfo='';
-    if(p.yellow>0) cardInfo+=' 🟨'.repeat(Math.min(p.yellow,2));
-    if(p.red) cardInfo+=' 🟥';
-    d.innerHTML='<div class="pinfo"><div class="pname">'+p.name+cardInfo+'</div><div class="ppos">'+p.pos+' · OVR '+p.ovr+'</div></div><div class="pst '+(isTit?'t':'b')+'">'+(isTit?'TIT':'BANCO')+'</div>';
+    const isT=G.lineup.includes(i);
+    const d=document.createElement('div');d.className='prow'+(isT?' tit':'');
+    let ci='';if(p.yellow>0) ci+=' 🟨'.repeat(Math.min(p.yellow,2));if(p.red) ci+=' 🟥';
+    d.innerHTML='<div class="pinfo"><div class="pname">'+p.name+ci+'</div><div class="ppos">'+p.pos+' · OVR '+p.ovr+'</div></div><div class="pst '+(isT?'t':'b')+'">'+(isT?'TIT':'BANCO')+'</div>';
     d.onclick=()=>togglePlayer(i);el.appendChild(d);
   });
   updateLineupCount();
@@ -699,283 +692,158 @@ function updateLineupCount(){
   document.getElementById('btn-match').disabled=n!==11||!hasArq;
 }
 
-let matchTimer=null;
-let matchMinute=0;
-let matchHalf=1;
-let matchEvents=[];
-let matchHg=0, matchAg=0;
-let matchHTeam=null, matchATeam=null;
-let matchHLineup=null, matchALineup=null;
-let matchContext='liga'; // 'liga' o 'cup'
+let matchTimer=null,matchMinute=0,matchEvents=[],matchHTeam=null,matchATeam=null,matchHLineup=null,matchALineup=null,matchContext='liga';
 
 function startMatch(){
-  if(G.phase==='cup'){
-    startCupMatch();
-    return;
-  }
+  if(G.cupPhase && G.cups){startCupMatch();return;}
   const round=G.fixture[G.fecha];
   const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
-  if(!myMatch||myMatch.away===-1){
-    G.fecha++;save();
-    if(G.fecha>=G.fixture.length){endSeason();return;}
-    show('v-dash');renderDash();return;
-  }
+  if(!myMatch||myMatch.away===-1){G.fecha++;save();if(G.fecha>=G.fixture.length){endSeason();return;}show('v-dash');renderDash();return;}
   const {home:h,away:a}=myMatch;
   const userHome=h===G.teamId;
-  matchHTeam=TEAMS.find(t=>t.id===h);
-  matchATeam=TEAMS.find(t=>t.id===a);
-  matchHLineup=userHome?[...G.lineup]:defaultLineup(h);
-  matchALineup=userHome?defaultLineup(a):[...G.lineup];
+  matchHTeam=TEAMS.find(t=>t.id===h);matchATeam=TEAMS.find(t=>t.id===a);
+  matchHLineup=userHome?[...G.lineup]:defaultLineup(h);matchALineup=userHome?defaultLineup(a):[...G.lineup];
   matchContext='liga';
-  const generated=generateMatchEvents(matchHTeam,matchHLineup,matchATeam,matchALineup);
-  matchEvents=generated.events;
-  matchHg=generated.hGoals;
-  matchAg=generated.aGoals;
+  const gen=generateMatchEvents(matchHTeam,matchHLineup,matchATeam,matchALineup);
+  matchEvents=gen.events;
   document.getElementById('m-title').textContent='Fecha '+(G.fecha+1)+' · Liga';
-  document.getElementById('m-h').textContent=matchHTeam.name;
-  document.getElementById('m-a').textContent=matchATeam.name;
-  document.getElementById('m-sh').textContent='0';
-  document.getElementById('m-sa').textContent='0';
+  document.getElementById('m-h').textContent=matchHTeam.name;document.getElementById('m-a').textContent=matchATeam.name;
+  document.getElementById('m-sh').textContent='0';document.getElementById('m-sa').textContent='0';
   document.getElementById('m-log').innerHTML='';
-  document.getElementById('btn-halftime').style.display='none';
-  document.getElementById('btn-secondhalf').style.display='none';
-  document.getElementById('btn-endmatch').style.display='none';
-  show('v-match');
-  matchMinute=0;
-  matchHalf=1;
+  document.getElementById('btn-halftime').style.display='none';document.getElementById('btn-secondhalf').style.display='none';document.getElementById('btn-endmatch').style.display='none';
+  show('v-match');matchMinute=0;
   document.getElementById('half-indicator').textContent='PRIMER TIEMPO';
-  matchTimer=setInterval(()=>{
-    matchMinute++;
-    const pct=(matchMinute/90)*100;
-    document.getElementById('timer-fill').style.width=pct+'%';
-    document.getElementById('timer-text').textContent=matchMinute+"'";
-    const minuteEvents=matchEvents.filter(e=>e.min===matchMinute);
-    const log=document.getElementById('m-log');
-    minuteEvents.forEach(e=>{
-      const div=document.createElement('div');
-      div.className='le '+e.type;
-      let text='';
-      if(e.type==='goal'){
-        text='⚽ ¡GOOOL de '+e.player+' ('+e.teamName+')!';
-        const currentH=parseInt(document.getElementById('m-sh').textContent);
-        const currentA=parseInt(document.getElementById('m-sa').textContent);
-        if(e.team==='home') document.getElementById('m-sh').textContent=currentH+1;
-        else document.getElementById('m-sa').textContent=currentA+1;
-      }else if(e.type==='chance'){text='🎯 '+e.text;}
-      else if(e.type==='yellow'){text='🟨 Tarjeta amarilla para '+e.player+' ('+e.teamName+')';}
-      else if(e.type==='red'){text='🟥 ¡EXPULSADO! '+e.player+' ('+e.teamName+')'+(e.text?' - '+e.text:'');}
-      div.innerHTML='<span class="mn">'+e.min+'\'</span>'+text;
-      log.appendChild(div);
-    });
-    log.scrollTop=log.scrollHeight;
-    if(matchMinute===45){
-      clearInterval(matchTimer);
-      document.getElementById('half-indicator').textContent='ENTRETIEMPO';
-      const div=document.createElement('div');
-      div.className='le half';
-      div.innerHTML='— FINAL DEL PRIMER TIEMPO —';
-      log.appendChild(div);
-      document.getElementById('btn-halftime').style.display='block';
-    }
-  }, 666);
+  runMatchTimer();
 }
 
 function startCupMatch(){
-  const myCup=G.cups.find(c=>c.teams.includes(G.teamId));
-  const myMatch=myCup.bracket.find(m=>m.includes(G.teamId));
-  if(!myMatch){
-    // No tengo partido en esta ronda (bye o ya eliminado)
-    advanceCupRound(myCup);
+  const myCup=getMyCup();
+  const round=myCup.fixture[G.cupFecha];
+  const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
+  if(!myMatch||myMatch.away===-1){
+    // Bye o sin partido: avanzar fecha de copa
+    G.cupFecha++;
+    simAllCupsThisFecha();
+    save();
+    checkCupsEnd();
     return;
   }
-  const [h,a]=myMatch;
-  if(h===-1){
-    // Bye: paso automáticamente
-    advanceCupRound(myCup);
-    return;
-  }
+  const {home:h,away:a}=myMatch;
   const userHome=h===G.teamId;
-  matchHTeam=TEAMS.find(t=>t.id===h);
-  matchATeam=TEAMS.find(t=>t.id===a);
-  matchHLineup=userHome?[...G.lineup]:defaultLineup(h);
-  matchALineup=userHome?defaultLineup(a):[...G.lineup];
+  matchHTeam=TEAMS.find(t=>t.id===h);matchATeam=TEAMS.find(t=>t.id===a);
+  matchHLineup=userHome?[...G.lineup]:defaultLineup(h);matchALineup=userHome?defaultLineup(a):[...G.lineup];
   matchContext='cup';
-  const generated=generateMatchEvents(matchHTeam,matchHLineup,matchATeam,matchALineup);
-  matchEvents=generated.events;
-  matchHg=generated.hGoals;
-  matchAg=generated.aGoals;
-  document.getElementById('m-title').textContent='Copa de '+myCup.name+' · '+(myCup.round===0?'Cuartos':myCup.round===1?'Semifinal':'Final');
-  document.getElementById('m-h').textContent=matchHTeam.name;
-  document.getElementById('m-a').textContent=matchATeam.name;
-  document.getElementById('m-sh').textContent='0';
-  document.getElementById('m-sa').textContent='0';
+  const gen=generateMatchEvents(matchHTeam,matchHLineup,matchATeam,matchALineup);
+  matchEvents=gen.events;
+  document.getElementById('m-title').textContent='Copa de '+myCup.name+' · Fecha '+(G.cupFecha+1);
+  document.getElementById('m-h').textContent=matchHTeam.name;document.getElementById('m-a').textContent=matchATeam.name;
+  document.getElementById('m-sh').textContent='0';document.getElementById('m-sa').textContent='0';
   document.getElementById('m-log').innerHTML='';
-  document.getElementById('btn-halftime').style.display='none';
-  document.getElementById('btn-secondhalf').style.display='none';
-  document.getElementById('btn-endmatch').style.display='none';
-  show('v-match');
-  matchMinute=0;
-  matchHalf=1;
+  document.getElementById('btn-halftime').style.display='none';document.getElementById('btn-secondhalf').style.display='none';document.getElementById('btn-endmatch').style.display='none';
+  show('v-match');matchMinute=0;
   document.getElementById('half-indicator').textContent='PRIMER TIEMPO';
+  runMatchTimer();
+}
+
+function runMatchTimer(){
   matchTimer=setInterval(()=>{
     matchMinute++;
-    const pct=(matchMinute/90)*100;
-    document.getElementById('timer-fill').style.width=pct+'%';
+    document.getElementById('timer-fill').style.width=(matchMinute/90*100)+'%';
     document.getElementById('timer-text').textContent=matchMinute+"'";
     const minuteEvents=matchEvents.filter(e=>e.min===matchMinute);
     const log=document.getElementById('m-log');
     minuteEvents.forEach(e=>{
-      const div=document.createElement('div');
-      div.className='le '+e.type;
-      let text='';
-      if(e.type==='goal'){
-        text='⚽ ¡GOOOL de '+e.player+' ('+e.teamName+')!';
-        const currentH=parseInt(document.getElementById('m-sh').textContent);
-        const currentA=parseInt(document.getElementById('m-sa').textContent);
-        if(e.team==='home') document.getElementById('m-sh').textContent=currentH+1;
-        else document.getElementById('m-sa').textContent=currentA+1;
-      }else if(e.type==='chance'){text='🎯 '+e.text;}
-      else if(e.type==='yellow'){text='🟨 Tarjeta amarilla para '+e.player+' ('+e.teamName+')';}
+      const div=document.createElement('div');div.className='le '+e.type;let text='';
+      if(e.type==='goal'){text='⚽ ¡GOOOL de '+e.player+' ('+e.teamName+')!';const cH=parseInt(document.getElementById('m-sh').textContent),cA=parseInt(document.getElementById('m-sa').textContent);if(e.team==='home') document.getElementById('m-sh').textContent=cH+1;else document.getElementById('m-sa').textContent=cA+1;}
+      else if(e.type==='chance'){text='🎯 '+e.text;}
+      else if(e.type==='yellow'){text='🟨 Amarilla para '+e.player+' ('+e.teamName+')';}
       else if(e.type==='red'){text='🟥 ¡EXPULSADO! '+e.player+' ('+e.teamName+')'+(e.text?' - '+e.text:'');}
-      div.innerHTML='<span class="mn">'+e.min+'\'</span>'+text;
-      log.appendChild(div);
+      div.innerHTML='<span class="mn">'+e.min+'\'</span>'+text;log.appendChild(div);
     });
     log.scrollTop=log.scrollHeight;
     if(matchMinute===45){
       clearInterval(matchTimer);
       document.getElementById('half-indicator').textContent='ENTRETIEMPO';
-      const div=document.createElement('div');
-      div.className='le half';
-      div.innerHTML='— FINAL DEL PRIMER TIEMPO —';
-      log.appendChild(div);
+      const div=document.createElement('div');div.className='le half';div.innerHTML='— FINAL DEL PRIMER TIEMPO —';log.appendChild(div);
       document.getElementById('btn-halftime').style.display='block';
     }
-  }, 666);
+  },666);
 }
 
-function goHalftime(){
-  document.getElementById('btn-halftime').style.display='none';
-  document.getElementById('ht-h').textContent=matchHTeam.name;
-  document.getElementById('ht-a').textContent=matchATeam.name;
-  document.getElementById('ht-sh').textContent=document.getElementById('m-sh').textContent;
-  document.getElementById('ht-sa').textContent=document.getElementById('m-sa').textContent;
-  show('v-halftime');
-}
+function goHalftime(){document.getElementById('btn-halftime').style.display='none';document.getElementById('ht-h').textContent=matchHTeam.name;document.getElementById('ht-a').textContent=matchATeam.name;document.getElementById('ht-sh').textContent=document.getElementById('m-sh').textContent;document.getElementById('ht-sa').textContent=document.getElementById('m-sa').textContent;show('v-halftime');}
 
-function goToSquadFromHalftime(){
-  document.getElementById('squad-title').textContent='Cambios para el 2° tiempo';
-  document.getElementById('squad-sub').innerHTML='Modificá tu once inicial. Los cambios son libres en el entretiempo.';
-  document.getElementById('squad-back').onclick=()=>{show('v-halftime');};
-  show('v-squad');
-  renderSquad();
-}
+function goToSquadFromHalftime(){document.getElementById('squad-title').textContent='Cambios para el 2° tiempo';document.getElementById('squad-sub').innerHTML='Modificá tu once inicial.';document.getElementById('squad-back').onclick=()=>{show('v-halftime');};show('v-squad');renderSquad();}
 
 function startSecondHalf(){
-  show('v-match');
-  document.getElementById('half-indicator').textContent='SEGUNDO TIEMPO';
-  document.getElementById('btn-secondhalf').style.display='none';
-  document.getElementById('btn-endmatch').style.display='none';
-  const log=document.getElementById('m-log');
-  const div=document.createElement('div');
-  div.className='le half';
-  div.innerHTML='— COMIENZA EL SEGUNDO TIEMPO —';
-  log.appendChild(div);
+  show('v-match');document.getElementById('half-indicator').textContent='SEGUNDO TIEMPO';
+  document.getElementById('btn-secondhalf').style.display='none';document.getElementById('btn-endmatch').style.display='none';
+  const log=document.getElementById('m-log');const div=document.createElement('div');div.className='le half';div.innerHTML='— COMIENZA EL SEGUNDO TIEMPO —';log.appendChild(div);
   matchMinute=45;
   matchTimer=setInterval(()=>{
     matchMinute++;
-    const pct=(matchMinute/90)*100;
-    document.getElementById('timer-fill').style.width=pct+'%';
+    document.getElementById('timer-fill').style.width=(matchMinute/90*100)+'%';
     document.getElementById('timer-text').textContent=matchMinute+"'";
     const minuteEvents=matchEvents.filter(e=>e.min===matchMinute);
     const log=document.getElementById('m-log');
     minuteEvents.forEach(e=>{
-      const div=document.createElement('div');
-      div.className='le '+e.type;
-      let text='';
-      if(e.type==='goal'){
-        text='⚽ ¡GOOOL de '+e.player+' ('+e.teamName+')!';
-        const currentH=parseInt(document.getElementById('m-sh').textContent);
-        const currentA=parseInt(document.getElementById('m-sa').textContent);
-        if(e.team==='home') document.getElementById('m-sh').textContent=currentH+1;
-        else document.getElementById('m-sa').textContent=currentA+1;
-      }else if(e.type==='chance'){text='🎯 '+e.text;}
-      else if(e.type==='yellow'){text='🟨 Tarjeta amarilla para '+e.player+' ('+e.teamName+')';}
+      const div=document.createElement('div');div.className='le '+e.type;let text='';
+      if(e.type==='goal'){text='⚽ ¡GOOOL de '+e.player+' ('+e.teamName+')!';const cH=parseInt(document.getElementById('m-sh').textContent),cA=parseInt(document.getElementById('m-sa').textContent);if(e.team==='home') document.getElementById('m-sh').textContent=cH+1;else document.getElementById('m-sa').textContent=cA+1;}
+      else if(e.type==='chance'){text='🎯 '+e.text;}
+      else if(e.type==='yellow'){text='🟨 Amarilla para '+e.player+' ('+e.teamName+')';}
       else if(e.type==='red'){text='🟥 ¡EXPULSADO! '+e.player+' ('+e.teamName+')'+(e.text?' - '+e.text:'');}
-      div.innerHTML='<span class="mn">'+e.min+'\'</span>'+text;
-      log.appendChild(div);
+      div.innerHTML='<span class="mn">'+e.min+'\'</span>'+text;log.appendChild(div);
     });
     log.scrollTop=log.scrollHeight;
     if(matchMinute===90){
       clearInterval(matchTimer);
       document.getElementById('half-indicator').textContent='FINAL DEL PARTIDO';
-      const div=document.createElement('div');
-      div.className='le half';
-      div.innerHTML='— FINAL DEL PARTIDO —';
-      log.appendChild(div);
+      const div=document.createElement('div');div.className='le half';div.innerHTML='— FINAL DEL PARTIDO —';log.appendChild(div);
       document.getElementById('btn-endmatch').style.display='block';
     }
-  }, 666);
+  },666);
 }
 
 function afterMatch(){
-  if(matchContext==='cup'){
-    afterCupMatch();
-  }else{
-    afterLigaMatch();
-  }
+  if(matchContext==='cup'){afterCupMatch();}else{afterLigaMatch();}
 }
 
 function afterLigaMatch(){
-  const finalH=parseInt(document.getElementById('m-sh').textContent);
-  const finalA=parseInt(document.getElementById('m-sa').textContent);
+  const fH=parseInt(document.getElementById('m-sh').textContent),fA=parseInt(document.getElementById('m-sa').textContent);
   const myMatch=G.fixture[G.fecha].find(m=>m.home===G.teamId||m.away===G.teamId);
   const {home:h,away:a}=myMatch;
   if(!G.matchResults[G.fecha]) G.matchResults[G.fecha]={};
-  G.matchResults[G.fecha][h]={h:finalH,a:finalA};
-  applyResult(h,a,finalH,finalA);
+  G.matchResults[G.fecha][h]={h:fH,a:fA};
+  applyResult(G.table,h,a,fH,fA);
   simOthers();
-  G.fecha++;
-  save();
-  if(G.fecha>=G.fixture.length){endSeason();}
-  else{show('v-dash');renderDash();}
+  G.fecha++;save();
+  if(G.fecha>=G.fixture.length){endSeason();}else{show('v-dash');renderDash();}
 }
 
 function afterCupMatch(){
-  const finalH=parseInt(document.getElementById('m-sh').textContent);
-  const finalA=parseInt(document.getElementById('m-sa').textContent);
-  const myCup=G.cups.find(c=>c.teams.includes(G.teamId));
-  const myMatch=myCup.bracket.find(m=>m.includes(G.teamId));
-  const [h,a]=myMatch;
-  myCup.results[h]={h:finalH,a:finalA};
-  // Simular otros partidos de esta ronda en todas las copas
-  G.cups.forEach(cup=>{
-    cup.bracket.forEach((m,i)=>{
-      const [mh,ma]=m;
-      if(mh===-1||ma===-1) return;
-      if(cup.results[mh]) return; // ya jugado
-      const mhTeam=TEAMS.find(t=>t.id===mh);
-      const maTeam=TEAMS.find(t=>t.id===ma);
-      const gen=generateMatchEvents(mhTeam,defaultLineup(mh),maTeam,defaultLineup(ma));
-      cup.results[mh]={h:gen.hGoals,a:gen.aGoals};
-    });
-  });
-  advanceCupRound(myCup);
+  const fH=parseInt(document.getElementById('m-sh').textContent),fA=parseInt(document.getElementById('m-sa').textContent);
+  const myCup=getMyCup();
+  const myMatch=myCup.fixture[G.cupFecha].find(m=>m.home===G.teamId||m.away===G.teamId);
+  const {home:h,away:a}=myMatch;
+  if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
+  myCup.matchResults[G.cupFecha][h]={h:fH,a:fA};
+  applyResult(myCup.table,h,a,fH,fA);
+  // Simular otros partidos de TODAS las copas en esta fecha
+  simAllCupsThisFecha();
+  G.cupFecha++;
+  save();
+  checkCupsEnd();
 }
 
 function simAll(){
-  if(G.phase==='cup'){
-    simAllCup();
-    return;
-  }
+  if(G.cupPhase && G.cups){simAllCup();return;}
   const round=G.fixture[G.fecha];
   if(!G.matchResults[G.fecha]) G.matchResults[G.fecha]={};
   for(const m of round){
     if(m.away===-1) continue;
-    const hTeam=TEAMS.find(t=>t.id===m.home);
-    const aTeam=TEAMS.find(t=>t.id===m.away);
-    const generated=generateMatchEvents(hTeam,defaultLineup(m.home),aTeam,defaultLineup(m.away));
-    applyResult(m.home,m.away,generated.hGoals,generated.aGoals);
-    G.matchResults[G.fecha][m.home]={h:generated.hGoals,a:generated.aGoals};
+    const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
+    const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
+    applyResult(G.table,m.home,m.away,gen.hGoals,gen.aGoals);
+    G.matchResults[G.fecha][m.home]={h:gen.hGoals,a:gen.aGoals};
   }
   G.fecha++;save();
   if(G.fecha>=G.fixture.length){endSeason();return;}
@@ -983,30 +851,51 @@ function simAll(){
 }
 
 function simAllCup(){
-  const myCup=G.cups.find(c=>c.teams.includes(G.teamId));
-  myCup.bracket.forEach(m=>{
-    const [mh,ma]=m;
-    if(mh===-1||ma===-1) return;
-    if(myCup.results[mh]) return;
-    const mhTeam=TEAMS.find(t=>t.id===mh);
-    const maTeam=TEAMS.find(t=>t.id===ma);
-    const gen=generateMatchEvents(mhTeam,defaultLineup(mh),maTeam,defaultLineup(ma));
-    myCup.results[mh]={h:gen.hGoals,a:gen.aGoals};
-  });
+  const myCup=getMyCup();
+  const round=myCup.fixture[G.cupFecha];
+  if(!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha]={};
+  for(const m of round){
+    if(m.away===-1) continue;
+    if(myCup.matchResults[G.cupFecha][m.home]) continue;
+    const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
+    const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
+    applyResult(myCup.table,m.home,m.away,gen.hGoals,gen.aGoals);
+    myCup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+  }
   // Simular otras copas también
   G.cups.forEach(cup=>{
     if(cup.name===myCup.name) return;
-    cup.bracket.forEach(m=>{
-      const [mh,ma]=m;
-      if(mh===-1||ma===-1) return;
-      if(cup.results[mh]) return;
-      const mhTeam=TEAMS.find(t=>t.id===mh);
-      const maTeam=TEAMS.find(t=>t.id===ma);
-      const gen=generateMatchEvents(mhTeam,defaultLineup(mh),maTeam,defaultLineup(ma));
-      cup.results[mh]={h:gen.hGoals,a:gen.aGoals};
-    });
+    const cRound=cup.fixture[G.cupFecha];
+    if(!cRound) return;
+    if(!cup.matchResults[G.cupFecha]) cup.matchResults[G.cupFecha]={};
+    for(const m of cRound){
+      if(m.away===-1) continue;
+      if(cup.matchResults[G.cupFecha][m.home]) continue;
+      const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
+      const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
+      applyResult(cup.table,m.home,m.away,gen.hGoals,gen.aGoals);
+      cup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+    }
   });
-  advanceCupRound(myCup);
+  G.cupFecha++;save();
+  checkCupsEnd();
+}
+
+function simAllCupsThisFecha(){
+  // Simula todas las copas en la fecha actual (para los partidos que no jugué)
+  G.cups.forEach(cup=>{
+    const round=cup.fixture[G.cupFecha];
+    if(!round) return;
+    if(!cup.matchResults[G.cupFecha]) cup.matchResults[G.cupFecha]={};
+    for(const m of round){
+      if(m.away===-1) continue;
+      if(cup.matchResults[G.cupFecha][m.home]) continue;
+      const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
+      const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
+      applyResult(cup.table,m.home,m.away,gen.hGoals,gen.aGoals);
+      cup.matchResults[G.cupFecha][m.home]={h:gen.hGoals,a:gen.aGoals};
+    }
+  });
 }
 
 function simOthers(){
@@ -1015,79 +904,51 @@ function simOthers(){
   for(const m of round){
     if(m.home===G.teamId||m.away===G.teamId) continue;
     if(m.away===-1) continue;
-    const hTeam=TEAMS.find(t=>t.id===m.home);
-    const aTeam=TEAMS.find(t=>t.id===m.away);
-    const generated=generateMatchEvents(hTeam,defaultLineup(m.home),aTeam,defaultLineup(m.away));
-    applyResult(m.home,m.away,generated.hGoals,generated.aGoals);
-    G.matchResults[G.fecha][m.home]={h:generated.hGoals,a:generated.aGoals};
+    const hT=TEAMS.find(t=>t.id===m.home),aT=TEAMS.find(t=>t.id===m.away);
+    const gen=generateMatchEvents(hT,defaultLineup(m.home),aT,defaultLineup(m.away));
+    applyResult(G.table,m.home,m.away,gen.hGoals,gen.aGoals);
+    G.matchResults[G.fecha][m.home]={h:gen.hGoals,a:gen.aGoals};
   }
 }
 
 function endSeason(){
-  const ordered=getOrdered();
+  const ordered=getOrdered(G.table);
   const champion=ordered[0];
   G.champion={name:champion.name,pts:G.table[champion.id].pts};
   G.phase='seasonEnd';
-  G.cupsPhase=true;
+  G.cupPhase=true;
   save();
-  show('v-dash');
-  renderDash();
+  show('v-dash');renderDash();
 }
 
-function advanceCupRound(cup){
-  // Determinar ganadores de esta ronda
-  const winners=[];
-  cup.bracket.forEach(m=>{
-    const [mh,ma]=m;
-    if(mh===-1){winners.push(ma);return;} // bye
-    const res=cup.results[mh];
-    if(!res) return; // no jugado aún
-    if(res.h>res.a) winners.push(mh);
-    else if(res.a>res.h) winners.push(ma);
-    else winners.push(mh); // empate: pasa el primero
-  });
-  
-  if(winners.length<cup.bracket.length) return; // faltan partidos
-  
-  if(winners.length===1){
-    cup.winner=winners[0];
-    // Verificar si todas las copas terminaron
-    const allDone=G.cups.every(c=>c.winner);
-    if(allDone){
-      G.phase='done';
-      save();
-      showAllCupsFinal();
-    }
-    return;
+function checkCupsEnd(){
+  // Verificar si todas las copas terminaron
+  const allDone=Object.values(G.cups).every(c=>G.cupFecha>=c.fixture.length);
+  if(allDone){
+    // Determinar campeón de cada copa
+    Object.values(G.cups).forEach(cup=>{
+      const ordered=getOrdered(cup.table).filter(t=>cup.teams.includes(t.id));
+      cup.winner=ordered[0].id;
+    });
+    G.phase='done';
+    save();
+    showAllCupsFinal();
+  }else{
+    show('v-dash');renderDash();
   }
-  
-  // Crear siguiente ronda
-  const nextBracket=[];
-  for(let i=0;i<winners.length;i+=2){
-    if(i+1<winners.length){nextBracket.push([winners[i],winners[i+1]]);}
-    else{nextBracket.push([-1,winners[i]]);} // bye
-  }
-  cup.bracket=nextBracket;
-  cup.round++;
-  cup.results={};
-  save();
-  renderDash();
 }
 
 function showAllCupsFinal(){
-  const myCup=G.cups.find(c=>c.teams.includes(G.teamId));
-  const myCupWinner=TEAMS.find(t=>t.id===myCup.winner);
+  const myCup=getMyCup();
+  const myWinner=TEAMS.find(t=>t.id===myCup.winner);
+  const otherCups=G.cups.filter(c=>c.name!==myCup.name).map(c=>{const w=TEAMS.find(t=>t.id===c.winner);return '🏆 Copa de '+c.name+': <b>'+w.name+'</b>';}).join('<br>');
   document.getElementById('f-emoji').textContent='🏆';
   document.getElementById('f-title').textContent='Campeón Copa de '+myCup.name;
-  document.getElementById('f-sub').innerHTML='Ganó: <b>'+myCupWinner.name+'</b>'+(myCup.winner===G.teamId?' · ¡FELICITACIONES, DT!':'')+'<br><br>Otras copas:<br>'+G.cups.filter(c=>c.name!==myCup.name).map(c=>{const w=TEAMS.find(t=>t.id===c.winner);return '🏆 Copa de '+c.name+': '+w.name;}).join('<br>');
+  document.getElementById('f-sub').innerHTML='<b>'+myWinner.name+'</b>'+(myCup.winner===G.teamId?' · ¡FELICITACIONES, DT!':'')+'<br><br><b>Otras copas:</b><br>'+otherCups;
   show('v-final');
 }
 
-function resetGame(){
-  if(confirm('¿Reiniciar temporada? Se perderá el progreso actual.')){
-    G=null;localStorage.removeItem(KEY);show('v-select');renderTeams();
-  }
-}
+function resetGame(){if(confirm('¿Reiniciar temporada?')){G=null;localStorage.removeItem(KEY);show('v-select');renderTeams();}}
 
 const saved=load();
 if(saved){
