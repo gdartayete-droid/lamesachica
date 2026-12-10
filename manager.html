@@ -29,7 +29,7 @@ main{flex:1;padding:14px;max-width:680px;margin:0 auto;width:100%}
 .btn-primary:disabled{background:#334155;color:#94a3b8;box-shadow:none;cursor:not-allowed}
 .btn-sec{background:var(--card);color:var(--ink);border:1px solid var(--bd)}
 .btn-sec:hover{background:rgba(255,255,255,.11)}
-.btn-sm{padding:8px 12px;font-size:12px;border-radius:10px;width:auto;margin:0}
+.btn-sm{padding:7px 10px;font-size:11.5px;border-radius:10px;width:auto;margin:0}
 .btn-back{background:none;color:var(--ink);opacity:.75;font-size:13px;padding:4px 0;width:auto;margin-bottom:10px;border:none;cursor:pointer;font-family:inherit;font-weight:700}
 
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;backdrop-filter:blur(8px)}
@@ -68,22 +68,22 @@ background:
 .fit-dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;border:1.5px solid #022c22}
 .fit-good{background:#22c55e}.fit-ok{background:#facc15}.fit-bad{background:#ef4444}
 .slot-label{margin-top:3px;background:rgba(2,24,18,.86);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid rgba(255,255,255,.15)}
-.slot-role{font-size:8.5px;color:var(--gold);font-weight:900;text-shadow:0 1px 2px #000}
 
-/* LISTA DE PLANTEL */
+/* LISTA DE PLANTEL Y SELECTOR DE PUESTO */
 .squad-filter{display:flex;gap:5px;margin-bottom:8px}
 .f-chip{flex:1;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
 .f-chip.active{background:var(--g);color:#022c22;border-color:var(--g)}
-.prow{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd);cursor:pointer;transition:.15s;gap:8px}
+.prow{display:flex;align-items:center;padding:10px 10px;border-bottom:1px solid var(--bd);cursor:pointer;transition:.15s;gap:8px}
 .prow:last-child{border-bottom:none}
 .prow:hover{background:rgba(255,255,255,.07)}
 .prow.tit{background:rgba(16,185,129,.14);border-left:3px solid var(--g)}
 .prow.red-card{opacity:.45;cursor:not-allowed;background:rgba(239,68,68,.1)}
-.pos-tag{font-size:10px;font-weight:900;padding:3px 6px;border-radius:6px;min-width:34px;text-align:center}
+.pos-select{font-family:inherit;font-size:10.5px;font-weight:900;padding:4px 4px;border-radius:7px;border:1px solid rgba(255,255,255,.25);cursor:pointer;outline:none;text-align:center}
 .pos-ARQ{background:#f59e0b;color:#022c22}.pos-DEF{background:#3b82f6;color:#fff}.pos-VOL{background:#10b981;color:#022c22}.pos-DEL{background:#ef4444;color:#fff}
-.pinfo{flex:1;min-width:0}.pname{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppos{font-size:11px;opacity:.65}
+.pinfo{flex:1;min-width:0}.pname{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppos{font-size:11px;opacity:.68}
 .pst{font-size:10px;padding:3px 8px;border-radius:99px;font-weight:800;flex-shrink:0}
 .pst.t{background:var(--g);color:#022c22}.pst.b{background:rgba(255,255,255,.1)}
+.custom-badge{font-size:9px;color:var(--gold);font-weight:900;margin-left:4px}
 
 /* SIMULADOR DE PARTIDO MODERNO 2D */
 .scoreboard-pro{background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(16,185,129,.12));border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px}
@@ -208,7 +208,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
 
 <!-- DASHBOARD -->
 <div id="v-dash" class="view">
-  <button class="btn-back" onclick="resetGame()">← Cambiar equipo / reiniciar</button>
+  <button class="btn-back" onclick="resetGame()">← Cambiar equipo / reiniciar temporada</button>
   <div class="card" style="text-align:center">
     <div id="d-name" style="color:var(--gold);font-weight:900;font-size:20px"></div>
     <div class="stat">
@@ -283,7 +283,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
 <div id="v-squad" class="view">
   <button class="btn-back" id="squad-back" onclick="show('v-dash')">← Volver</button>
   <h2 id="squad-title">Pizarra Táctica</h2>
-  <div class="sub" id="squad-sub">Tocá una posición en la cancha y luego elegí un jugador del plantel para ubicarlo en ese puesto.</div>
+  <div class="sub" id="squad-sub">Tocá un puesto en la cancha y elegí un jugador. Podés cambiar el puesto natural (ARQ/DEF/VOL/DEL) de cada jugador y se guarda para futuras partidas.</div>
 
   <div class="tactics-bar">
     <select id="sel-formation" class="select-fm" onchange="changeFormation(this.value)">
@@ -309,9 +309,12 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
     <div id="pitch-slots"></div>
   </div>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">
     <div style="font-weight:800;font-size:13px" id="lineup-count">11 / 11 titulares</div>
-    <button class="btn btn-sec btn-sm" onclick="autoPickBest()">✨ Auto-Mejor 11</button>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-sec btn-sm" onclick="resetCustomPositions()" title="Restaurar puestos originales">↺ Puestos base</button>
+      <button class="btn btn-sec btn-sm" onclick="autoPickBest()">✨ Auto-Mejor 11</button>
+    </div>
   </div>
 
   <div class="squad-filter">
@@ -505,7 +508,6 @@ const SFX = {
     noise.start(now); noise.stop(now + dur);
 
     if (isGoal) {
-      // Acorde de celebración
       [523.25, 659.25, 783.99].forEach((f, idx) => {
         const o = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -551,7 +553,7 @@ const RAW=[
 [19,'Malvin 03','MAL','#facc15','#1e3a8a',[['Agustin Tinetti',9,1,1,0],['Brandon Garcia',11,0,1,0],['Cristian Celiz',12,2,1,0],['Dan Sklofsky',8,1,0,0],['Daniel Leites',17,0,2,0],['Diego Judik',6,0,0,1],['Eber Araujo',0,0,0,0],['Eduardo Pereyra',6,0,0,0],['Federico Cabrera',13,1,3,1],['Fernando Martinez',15,0,1,1],['Gaston Amaral',0,0,0,0],['Leandro Lerena',9,0,1,0],['Luis Melgarejo',2,0,0,0],['Martin Carbone',18,4,3,1],['Mathias Lopez',6,2,1,0],['Mathias Rodriguez',1,0,0,0],['Mathias Rios',2,0,1,0],['Mathias Garcia',8,1,1,0],['Mauricio Martinez',15,0,3,1],['Mauro De Los Santos',13,2,4,0],['Maximiliano Burgueño',2,0,0,0],['Michel Magallanes',9,2,2,0],['Nicolas Perez',2,0,0,0],['Pablo Martinez',18,6,3,0],['Richard Celiz',16,2,4,0],['Rodrigo Lorenzo',10,0,5,0],['Santiago Benapres',7,0,0,0]]]
 ];
 
-/* ================= FORMACIONES TÁCTICAS (COORDENADAS EN CANCHA) ================= */
+/* ================= FORMACIONES TÁCTICAS ================= */
 const FORMATIONS = {
   '4-4-2': [
     {role:'ARQ', req:'ARQ', x:50, y:91},
@@ -586,13 +588,24 @@ const FORMATIONS = {
   ]
 };
 
+/* ================= PERSISTENCIA GLOBAL DE PUESTOS PERSONALIZADOS ================= */
+const POS_KEY = 'lmcCustomPositions_v1';
+function loadCustomPositions() {
+  try { const d = localStorage.getItem(POS_KEY); return d ? JSON.parse(d) : {}; }
+  catch (e) { return {}; }
+}
+function saveCustomPositions(map) {
+  try { localStorage.setItem(POS_KEY, JSON.stringify(map)); } catch (e) {}
+}
+
 function processTeams(){
+  const customMap = loadCustomPositions();
   return RAW.map(([id,name,short,c1,c2,players])=>{
     const processed=players.map(([n,pj,g,a,r])=>{
       let ovr=60;
       if(pj>0){const gpg=g/pj,apg=a/pj;ovr+=gpg*8+apg*6+(pj/20)*5-(r/pj)*10;}
       ovr=Math.max(55,Math.min(95,Math.round(ovr)));
-      return {name:n,pj,g,a,r,ovr,pos:null,yellow:0,red:false};
+      return {name:n,pj,g,a,r,ovr,pos:null,defaultPos:null,yellow:0,red:false};
     });
     processed.sort((a,b)=>b.ovr-a.ovr);
     const n=processed.length;
@@ -603,16 +616,55 @@ function processTeams(){
     for(let i=nDel+nVol+nDef;i<n;i++) processed[i].pos='ARQ';
     let arqCount=processed.filter(p=>p.pos==='ARQ').length;
     if(arqCount<2){for(let i=nDel+nVol+nDef-1;i>=0&&arqCount<2;i--){if(processed[i].pos==='DEF'){processed[i].pos='ARQ';arqCount++;}}}
+
+    // Guardar puesto por defecto y aplicar cualquier puesto editado por el usuario en partidas anteriores
+    const teamCustom = customMap[id] || {};
+    processed.forEach(p => {
+      p.defaultPos = p.pos;
+      if (teamCustom[p.name]) {
+        p.pos = teamCustom[p.name];
+      }
+    });
+
     return {id,name,short,c1,c2,players:processed};
   });
 }
 const TEAMS=processTeams();
 
+function setPlayerBasePosition(teamId, playerIdx, newPos) {
+  const team = TEAMS.find(t => t.id === teamId);
+  if (!team || !team.players[playerIdx]) return;
+  const player = team.players[playerIdx];
+  player.pos = newPos;
+
+  const customMap = loadCustomPositions();
+  if (!customMap[teamId]) customMap[teamId] = {};
+  if (newPos === player.defaultPos) {
+    delete customMap[teamId][player.name];
+  } else {
+    customMap[teamId][player.name] = newPos;
+  }
+  saveCustomPositions(customMap);
+  SFX.kick();
+  renderTacticalBoard();
+}
+
+function resetCustomPositions() {
+  if (!confirm('¿Restaurar todos los puestos originales de este equipo?')) return;
+  const team = TEAMS.find(t => t.id === G.teamId);
+  team.players.forEach(p => { p.pos = p.defaultPos; });
+  const customMap = loadCustomPositions();
+  delete customMap[G.teamId];
+  saveCustomPositions(customMap);
+  SFX.kick();
+  renderTacticalBoard();
+}
+
 let G=null;
 const KEY='lmcManagerPro_v1';
 let selectedSlot = 0;
 let squadPosFilter = 'ALL';
-let squadReturnMode = 'dash'; // 'dash' | 'halftime' | 'live'
+let squadReturnMode = 'dash';
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
@@ -640,7 +692,6 @@ function getEffectiveOvr(player, reqPos) {
   if (!player) return 0;
   if (player.pos === reqPos) return player.ovr;
   if (reqPos === 'ARQ' || player.pos === 'ARQ') return Math.max(40, player.ovr - 22);
-  // Adyacentes (DEF<->VOL, VOL<->DEL) pierden poco; lejanos (DEF<->DEL) pierden más
   const map = {DEF:1, VOL:2, DEL:3};
   const dist = Math.abs(map[player.pos] - map[reqPos]);
   return Math.max(48, player.ovr - (dist === 1 ? 5 : 12));
@@ -658,7 +709,6 @@ function buildLineupForFormation(tid, formationKey = '4-4-2') {
   const slots = FORMATIONS[formationKey];
   const used = new Set();
   return slots.map(slot => {
-    // Buscar mejor jugador disponible para el puesto requerido
     let candidates = team.players.map((p, i) => ({p, i}))
       .filter(o => !used.has(o.i) && !o.p.red)
       .sort((a, b) => getEffectiveOvr(b.p, slot.req) - getEffectiveOvr(a.p, slot.req));
@@ -679,7 +729,6 @@ function calcTeamStrength(team, lineup, formationKey = '4-4-2', expelledIndices 
       activeCount++;
     }
   });
-  // Penalización si faltan jugadores (expulsiones)
   const penalty = (11 - activeCount) * 5.5;
   return activeCount > 0 ? Math.max(45, (sum / 11) - penalty) : 50;
 }
@@ -719,7 +768,7 @@ function goSquad() {
   squadReturnMode = 'dash';
   selectedSlot = 0;
   document.getElementById('squad-title').textContent = 'Pizarra Táctica · 11 Titulares';
-  document.getElementById('squad-sub').textContent = 'Tocá un puesto en la cancha y elegí quién juega ahí. El punto de color indica si juega en su puesto natural.';
+  document.getElementById('squad-sub').textContent = 'Tocá un puesto en la cancha y elegí un jugador. Podés cambiar el puesto natural (ARQ/DEF/VOL/DEL) de cada jugador y queda guardado.';
   document.getElementById('squad-back').onclick = () => show('v-dash');
   document.getElementById('btn-match').textContent = '⚽ Saltar a la Cancha';
   document.getElementById('sel-formation').value = G.formation || '4-4-2';
@@ -823,6 +872,7 @@ function renderSquadList() {
     const inSlot = G.lineup.indexOf(i);
     const isTit = inSlot >= 0;
     const effOvr = getEffectiveOvr(p, targetSlot.req);
+    const isCustom = p.pos !== p.defaultPos;
     const d = document.createElement('div');
     d.className = 'prow' + (isTit ? ' tit' : '') + (p.red ? ' red-card' : '');
 
@@ -832,13 +882,26 @@ function renderSquadList() {
 
     const roleTag = isTit ? `TIT (${slots[inSlot].role})` : `Poner de ${targetSlot.role}`;
     d.innerHTML = `
-      <span class="pos-tag pos-${p.pos}">${p.pos}</span>
+      <select class="pos-select pos-${p.pos}" aria-label="Puesto de ${p.name}">
+        <option value="ARQ" ${p.pos==='ARQ'?'selected':''}>ARQ</option>
+        <option value="DEF" ${p.pos==='DEF'?'selected':''}>DEF</option>
+        <option value="VOL" ${p.pos==='VOL'?'selected':''}>VOL</option>
+        <option value="DEL" ${p.pos==='DEL'?'selected':''}>DEL</option>
+      </select>
       <div class="pinfo">
-        <div class="pname">${p.name}${cards}</div>
-        <div class="ppos">OVR Base: ${p.ovr} · En ${targetSlot.role}: <b>${effOvr}</b> · Goles: ${p.g}</div>
+        <div class="pname">${p.name}${isCustom ? '<span class="custom-badge">★</span>' : ''}${cards}</div>
+        <div class="ppos">OVR: ${p.ovr} · En ${targetSlot.role}: <b>${effOvr}</b> · Goles: ${p.g}</div>
       </div>
       <div class="pst ${isTit ? 't' : 'b'}">${roleTag}</div>
     `;
+
+    // Evitar que al tocar el selector de puesto se dispare la asignación a la cancha
+    const sel = d.querySelector('.pos-select');
+    sel.onclick = (e) => e.stopPropagation();
+    sel.onchange = (e) => {
+      e.stopPropagation();
+      setPlayerBasePosition(G.teamId, i, e.target.value);
+    };
 
     d.onclick = () => {
       if (p.red) return;
@@ -858,14 +921,12 @@ function assignPlayerToSelectedSlot(playerIdx) {
   const currentInTarget = G.lineup[selectedSlot];
 
   if (existingSlot >= 0 && existingSlot !== selectedSlot) {
-    // Intercambiar posiciones entre dos titulares
     G.lineup[existingSlot] = currentInTarget;
     G.lineup[selectedSlot] = playerIdx;
   } else {
     G.lineup[selectedSlot] = playerIdx;
   }
 
-  // Avanzar automáticamente al siguiente slot vacío si existe
   const nextEmpty = G.lineup.findIndex(x => x === null || x === undefined);
   if (nextEmpty >= 0) selectedSlot = nextEmpty;
 
@@ -954,7 +1015,6 @@ function initLiveMatch(hId, aId, title, ctx) {
   startLiveLoop();
 }
 
-/* Crear fichas animadas de los 22 jugadores en el radar 2D */
 function setupLivePitchDots() {
   const container = document.getElementById('live-players');
   container.innerHTML = '';
@@ -969,7 +1029,6 @@ function setupLivePitchDots() {
     dot.style.background = matchHTeam.c1;
     dot.style.color = matchHTeam.c1 === '#ffffff' ? '#000' : '#fff';
     dot.textContent = idx + 1;
-    // Home ataca de izquierda a derecha: y de pizarra -> x de radar (5% a 48%)
     const bx = 6 + ((100 - slot.y) * 0.44);
     const by = slot.x;
     dot.style.left = bx + '%';
@@ -984,7 +1043,6 @@ function setupLivePitchDots() {
     dot.style.background = matchATeam.c1;
     dot.style.color = matchATeam.c1 === '#ffffff' ? '#000' : '#fff';
     dot.textContent = idx + 1;
-    // Away ataca de derecha a izquierda: (52% a 94%)
     const bx = 94 - ((100 - slot.y) * 0.44);
     const by = 100 - slot.x;
     dot.style.left = bx + '%';
@@ -1009,7 +1067,7 @@ function animatePitchPlay(zone, goalTeam = null) {
 
   homeDots.forEach((d, i) => {
     if (matchExpelledH.includes(matchHLineup[i])) { d.el.style.display = 'none'; return; }
-    const factor = i === 0 ? 0.15 : 1; // Arquero se mueve poco
+    const factor = i === 0 ? 0.15 : 1;
     const nx = Math.max(4, Math.min(94, d.bx + shiftX * factor + (Math.random() - 0.5) * 6));
     const ny = Math.max(8, Math.min(92, d.by + (Math.random() - 0.5) * 9));
     d.el.style.left = nx + '%';
@@ -1104,7 +1162,6 @@ function startLiveLoop() {
   }, matchSpeed);
 }
 
-/* Simulación minuto a minuto sensible a táctica, mentalidad y expulsiones */
 function simulateLiveMinute(min) {
   const userHome = matchHTeam.id === G.teamId;
   const hFm = userHome ? (G.formation || '4-4-2') : '4-4-2';
@@ -1113,16 +1170,14 @@ function simulateLiveMinute(min) {
   let hStr = calcTeamStrength(matchHTeam, matchHLineup, hFm, matchExpelledH);
   let aStr = calcTeamStrength(matchATeam, matchALineup, aFm, matchExpelledA);
 
-  // Ajuste por mentalidad táctica del usuario
   const ment = G.mentality || 'balanced';
-  let hAtkMod = 1, hDefMod = 1, aAtkMod = 1, aDefMod = 1;
+  let hAtkMod = 1, aAtkMod = 1;
   if (ment === 'attack') {
     if (userHome) { hAtkMod = 1.22; aAtkMod = 1.15; } else { aAtkMod = 1.22; hAtkMod = 1.15; }
   } else if (ment === 'defensive') {
     if (userHome) { hAtkMod = 0.78; aAtkMod = 0.76; } else { aAtkMod = 0.78; hAtkMod = 0.76; }
   }
 
-  // Actualizar posesión en vivo
   const targetPoss = Math.round((hStr / (hStr + aStr)) * 100);
   matchPossH = Math.max(28, Math.min(72, Math.round(matchPossH * 0.85 + targetPoss * 0.15 + (Math.random() - 0.5) * 4)));
   document.getElementById('st-pos-h').textContent = matchPossH + '%';
@@ -1186,7 +1241,6 @@ function simulateLiveMinute(min) {
       addLogEntry(min, 'chance', `🎯 Llegada peligrosa de ${shooter.name} (${matchATeam.short}), contiene el golero.`);
     }
   } else if (Math.random() < 0.011) {
-    // Tarjetas
     const isH = Math.random() < 0.5;
     const lineup = isH ? matchHLineup : matchALineup;
     const team = isH ? matchHTeam : matchATeam;
@@ -1207,7 +1261,6 @@ function simulateLiveMinute(min) {
       }
     }
   } else {
-    // Movimiento normal de circulación en mediocampo
     animatePitchPlay('mid');
   }
 }
@@ -1251,7 +1304,6 @@ function goToSquadFromHalftime() {
 }
 
 function startSecondHalf() {
-  // Actualizar lineup del usuario por si hizo cambios en el entretiempo
   if (matchHTeam.id === G.teamId) matchHLineup = [...G.lineup];
   else matchALineup = [...G.lineup];
 
@@ -1307,7 +1359,6 @@ function addGoalsToScorers(scorersList, events) {
 }
 
 function clearMatchCards() {
-  // Limpiar tarjetas rojas de partido al finalizar la fecha
   TEAMS.forEach(t => t.players.forEach(p => { if (p.red) { p.red = false; p.yellow = 0; } }));
 }
 
@@ -1706,7 +1757,7 @@ function showAllCupsFinal() {
 }
 
 function resetGame() {
-  if (confirm('¿Reiniciar temporada?')) {
+  if (confirm('¿Reiniciar temporada? (Tus puestos personalizados de jugadores se mantendrán guardados)')) {
     clearInterval(matchTimer);
     G = null; localStorage.removeItem(KEY);
     show('v-select'); renderTeams();
