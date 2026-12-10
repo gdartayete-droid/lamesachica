@@ -45,16 +45,12 @@ main{flex:1;padding:16px;max-width:620px;margin:0 auto;width:100%}
 .le.red{border-left-color:var(--red);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:700}
 .le.half{background:rgba(16,185,129,.1);border-left-color:var(--g);font-weight:800;text-align:center;margin:10px 0}
 .le .mn{font-weight:800;margin-right:6px;color:var(--g);font-size:12px}
-.th{display:flex;padding:6px 0;font-size:10px;opacity:.5;text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--bd)}
-.tr{display:flex;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}
-.tr.me{color:var(--gold);font-weight:700;background:rgba(16,185,129,.1);margin:0 -14px;padding:9px 14px}
-.tr span{flex:1;text-align:center}.tr span:first-child{text-align:left;flex:2.2}
 .stat{display:flex;justify-content:space-around;margin-bottom:14px}.stat div{text-align:center}
 .sv{font-size:22px;font-weight:900;color:var(--gold)}.sl{font-size:10px;opacity:.6;text-transform:uppercase}
 h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:13px;margin-bottom:14px}
 .note{font-size:12px;opacity:.7;line-height:1.4;margin-top:14px;padding:12px;background:rgba(245,158,11,.1);border-radius:12px;border:1px solid rgba(245,158,11,.3)}
 
-/* NUEVO: Panel de resultados fijo */
+/* Panel de resultados */
 .results-panel{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(245,158,11,.08));border:1px solid rgba(16,185,129,.3);border-radius:16px;padding:14px;margin-bottom:14px;animation:slideIn .4s}
 @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -68,7 +64,43 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 .result-row .team.winner{color:var(--gold);font-weight:800}
 .result-row .score-box{flex:none;font-weight:900;font-size:15px;color:#fff;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:8px;min-width:70px;text-align:center}
 .result-row .bye-tag{font-size:11px;opacity:.6;font-style:italic}
-.no-results{opacity:.5;font-size:13px;text-align:center;padding:16px;font-style:italic}
+
+/* NUEVO: Partidos de la fecha - estilo moderno */
+.fixture-panel{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(16,185,129,.06));border:1px solid rgba(59,130,246,.25);border-radius:16px;padding:14px;margin-bottom:14px}
+.fixture-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.fixture-title{font-size:14px;font-weight:900;letter-spacing:1px;color:#60a5fa}
+.fixture-badge{font-size:10px;padding:3px 8px;border-radius:99px;background:rgba(59,130,246,.3);color:#93c5fd;font-weight:800}
+.fixture-match{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;margin-bottom:4px;background:rgba(0,0,0,.2);border-radius:10px;font-size:13px;transition:.2s}
+.fixture-match:hover{background:rgba(0,0,0,.3)}
+.fixture-match.my-match{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3)}
+.fixture-match.played{opacity:.7}
+.fixture-match .team{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fixture-match .team.home{text-align:right;padding-right:8px}
+.fixture-match .team.away{text-align:left;padding-left:8px}
+.fixture-match .vs-text{flex:none;font-size:11px;opacity:.5;padding:0 8px}
+.fixture-match .score-result{flex:none;font-weight:900;font-size:14px;color:var(--gold);background:rgba(0,0,0,.4);padding:4px 10px;border-radius:8px;min-width:70px;text-align:center}
+.fixture-match .bye-tag{font-size:11px;opacity:.6;font-style:italic}
+
+/* NUEVO: Tabla de posiciones - estilo moderno */
+.standings-panel{background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(239,68,68,.06));border:1px solid rgba(245,158,11,.25);border-radius:16px;padding:14px;margin-bottom:14px}
+.standings-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.standings-title{font-size:14px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+.standings-badge{font-size:10px;padding:3px 8px;border-radius:99px;background:rgba(245,158,11,.3);color:#fcd34d;font-weight:800}
+.standings-table{width:100%;border-collapse:separate;border-spacing:0 4px}
+.standings-table thead th{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink);opacity:.6;padding:6px 8px;text-align:center}
+.standings-table thead th:first-child{text-align:left}
+.standings-table tbody tr{background:rgba(0,0,0,.2);transition:.2s}
+.standings-table tbody tr:hover{background:rgba(0,0,0,.3)}
+.standings-table tbody tr.my-team{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3)}
+.standings-table tbody td{padding:10px 8px;font-size:13px;text-align:center}
+.standings-table tbody td:first-child{text-align:left;font-weight:700}
+.standings-table tbody td.pts{font-weight:900;color:var(--gold);font-size:15px}
+.standings-table tbody td.pos{font-weight:900;color:var(--ink);width:30px}
+.standings-table tbody td.team-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.pos-medal{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:6px;font-size:12px;font-weight:900}
+.pos-medal.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#022c22}
+.pos-medal.silver{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#022c22}
+.pos-medal.bronze{background:linear-gradient(135deg,#fdba74,#ea580c);color:#fff}
 
 .champion-banner{background:linear-gradient(135deg,var(--gold),#b97f14);color:#022c22;padding:20px;border-radius:16px;text-align:center;margin:16px 0}
 .champion-banner h3{font-size:24px;font-weight:900;margin-bottom:6px}
@@ -98,7 +130,7 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 <p id="champ-name"></p>
 </div>
 
-<!-- NUEVO: Panel de resultados fijo -->
+<!-- Panel de resultados -->
 <div id="results-panel" class="results-panel" style="display:none">
 <div class="results-header">
 <div class="results-title">📊 RESULTADOS DE LA FECHA <span id="rp-num">1</span></div>
@@ -107,11 +139,37 @@ h2{font-weight:800;margin-bottom:12px;font-size:18px}.sub{opacity:.65;font-size:
 <div id="rp-list"></div>
 </div>
 
-<h2 style="margin-top:18px">📅 Partidos de la Fecha <span id="fixture-date-num">1</span></h2>
-<div class="card" id="fixture-list" style="padding:0"></div>
+<!-- NUEVO: Partidos de la fecha - estilo moderno -->
+<div id="fixture-panel" class="fixture-panel">
+<div class="fixture-header">
+<div class="fixture-title">📅 PARTIDOS DE LA FECHA <span id="fixture-date-num">1</span></div>
+<div class="fixture-badge">PRÓXIMOS</div>
+</div>
+<div id="fixture-list"></div>
+</div>
 
-<h2 style="margin-top:18px">📊 Tabla de Posiciones</h2>
-<div class="card" id="table" style="padding:0 14px"></div>
+<!-- NUEVO: Tabla de posiciones - estilo moderno -->
+<div class="standings-panel">
+<div class="standings-header">
+<div class="standings-title">📊 TABLA DE POSICIONES</div>
+<div class="standings-badge">ACTUALIZADA</div>
+</div>
+<table class="standings-table">
+<thead>
+<tr>
+<th>#</th>
+<th>Equipo</th>
+<th>PJ</th>
+<th>GF</th>
+<th>GC</th>
+<th>Dif</th>
+<th>Pts</th>
+</tr>
+</thead>
+<tbody id="table-body"></tbody>
+</table>
+</div>
+
 <div class="note" id="phase-note"></div>
 </div>
 
@@ -218,7 +276,7 @@ function processTeams(){
 const TEAMS=processTeams();
 
 let G=null;
-const KEY='lmcManager_v6';
+const KEY='lmcManager_v7';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function load(){try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):null}catch(e){return null}}
 
@@ -368,13 +426,10 @@ function renderTeams(){
   });
 }
 
-// NUEVO: Renderizar panel de resultados fijo
 function renderResultsPanel(){
   const panel=document.getElementById('results-panel');
   const list=document.getElementById('rp-list');
   const numEl=document.getElementById('rp-num');
-  
-  // Buscar la última fecha con resultados completos
   let lastCompleted=-1;
   for(let i=G.fecha-1;i>=0;i--){
     if(G.matchResults[i] && Object.keys(G.matchResults[i]).length>0){
@@ -382,22 +437,18 @@ function renderResultsPanel(){
       break;
     }
   }
-  
   if(lastCompleted<0){
     panel.style.display='none';
     return;
   }
-  
   const round=G.fixture[lastCompleted];
   const results=G.matchResults[lastCompleted];
   numEl.textContent=lastCompleted+1;
   list.innerHTML='';
-  
   round.forEach(m=>{
     const div=document.createElement('div');
     const isMyMatch=(m.home===G.teamId||m.away===G.teamId);
     div.className='result-row'+(isMyMatch?' my-match':'');
-    
     if(m.away===-1){
       const team=TEAMS.find(t=>t.id===m.home);
       div.innerHTML='<div class="team home" style="flex:1;text-align:center"><span class="bye-tag">🟢 '+team.name+' descansa</span></div>';
@@ -415,10 +466,10 @@ function renderResultsPanel(){
     }
     list.appendChild(div);
   });
-  
   panel.style.display='block';
 }
 
+// NUEVO: Renderizar partidos de la fecha con estilo moderno
 function renderFixture(){
   const round=G.fixture[G.fecha];
   document.getElementById('fixture-date-num').textContent=G.fecha+1;
@@ -427,18 +478,43 @@ function renderFixture(){
   const results=G.matchResults[G.fecha]||{};
   round.forEach(m=>{
     const div=document.createElement('div');
-    div.className='fixture-match'+(results[m.home]?' played':'');
+    const isMyMatch=(m.home===G.teamId||m.away===G.teamId);
+    div.className='fixture-match'+(isMyMatch?' my-match':'')+(results[m.home]?' played':'');
     if(m.away===-1){
       const team=TEAMS.find(t=>t.id===m.home);
-      div.innerHTML='<div class="teams"><span class="team-name home">'+team.name+'</span><span class="vs-text">LIBRE</span></div>';
+      div.innerHTML='<div class="team home" style="flex:1;text-align:center"><span class="bye-tag">🟢 '+team.name+' descansa</span></div>';
     }else{
       const home=TEAMS.find(t=>t.id===m.home);
       const away=TEAMS.find(t=>t.id===m.away);
       const res=results[m.home];
-      const scoreHtml=res?('<span class="score-result">'+res.h+' - '+res.a+'</span>'):'';
-      div.innerHTML='<div class="teams"><span class="team-name home">'+home.name+'</span><span class="vs-text">vs</span><span class="team-name away">'+away.name+'</span></div>'+scoreHtml;
+      if(res){
+        const hWon=res.h>res.a;
+        const aWon=res.a>res.h;
+        div.innerHTML='<div class="team home'+(hWon?' winner':'')+'">'+home.name+'</div><div class="score-result">'+res.h+' - '+res.a+'</div><div class="team away'+(aWon?' winner':'')+'">'+away.name+'</div>';
+      }else{
+        div.innerHTML='<div class="team home">'+home.name+'</div><div class="vs-text">vs</div><div class="team away">'+away.name+'</div>';
+      }
     }
     el.appendChild(div);
+  });
+}
+
+// NUEVO: Renderizar tabla de posiciones con estilo moderno
+function renderTable(){
+  const ordered=getOrdered();
+  const tbody=document.getElementById('table-body');
+  tbody.innerHTML='';
+  ordered.forEach((t,i)=>{
+    const s=G.table[t.id]||{j:0,g:0,gc:0,pts:0};
+    const isMe=t.id===G.teamId;
+    const tr=document.createElement('tr');
+    tr.className=isMe?'my-team':'';
+    let posHtml=''+(i+1);
+    if(i===0) posHtml='<span class="pos-medal gold">1</span>';
+    else if(i===1) posHtml='<span class="pos-medal silver">2</span>';
+    else if(i===2) posHtml='<span class="pos-medal bronze">3</span>';
+    tr.innerHTML='<td class="pos">'+posHtml+'</td><td class="team-name">'+t.name+'</td><td>'+s.j+'</td><td>'+s.g+'</td><td>'+s.gc+'</td><td>'+(s.g-s.gc>0?'+':'')+(s.g-s.gc)+'</td><td class="pts">'+s.pts+'</td>';
+    tbody.appendChild(tr);
   });
 }
 
@@ -450,7 +526,6 @@ function renderDash(){
   document.getElementById('d-pos').textContent=pos+'°';
   document.getElementById('d-pts').textContent=G.table[G.teamId]?.pts||0;
   document.getElementById('d-f').textContent=(G.fecha+1)+'/'+G.fixture.length;
-  
   const champBanner=document.getElementById('champion-banner');
   if(G.champion){
     champBanner.style.display='block';
@@ -458,7 +533,6 @@ function renderDash(){
   }else{
     champBanner.style.display='none';
   }
-  
   if(G.phase==='liga'){
     const round=G.fixture[G.fecha];
     const myMatch=round.find(m=>m.home===G.teamId||m.away===G.teamId);
@@ -483,7 +557,7 @@ function renderDash(){
     document.getElementById('btn-play').style.display='none';
     document.getElementById('phase-note').textContent='Temporada terminada.';
   }
-  renderResultsPanel(); // NUEVO: actualizar panel de resultados
+  renderResultsPanel();
   renderFixture();
   renderTable();
 }
@@ -497,18 +571,6 @@ function getOrdered(){
     if(db!==da) return db-da;
     return tb.g-ta.g;
   });
-}
-
-function renderTable(){
-  const el=document.getElementById('table');
-  const ordered=getOrdered();
-  let html='<div class="th"><span>Equipo</span><span>PJ</span><span>GF</span><span>GC</span><span>Dif</span><span>Pts</span></div>';
-  ordered.forEach((t,i)=>{
-    const s=G.table[t.id]||{j:0,g:0,gc:0,pts:0};
-    const isMe=t.id===G.teamId;
-    html+='<div class="tr'+(isMe?' me':'')+'"><span>'+(i+1)+'. '+t.name+'</span><span>'+s.j+'</span><span>'+s.g+'</span><span>'+s.gc+'</span><span>'+(s.g-s.gc)+'</span><span><b>'+s.pts+'</b></span></div>';
-  });
-  el.innerHTML=html;
 }
 
 function goSquad(){
