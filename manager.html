@@ -625,7 +625,7 @@ function resetCustomPositions() {
 }
 
 let G=null;
-const KEY='lmcManagerPro_v2';
+const KEY='lmcManagerPro_v3';
 let selectedSlot = 0;
 let squadPosFilter = 'ALL';
 let squadReturnMode = 'dash';
@@ -652,11 +652,8 @@ function makeSingleRoundRobin(teamIds){
   const rounds = [];
 
   for (let r = 0; r < numRounds; r++) {
-    const arr = slots.slice();
-    if (r > 0) {
-      const last = arr.pop();
-      arr.splice(1, 0, last);
-    }
+    const rest = slots.slice(1);
+    const arr = [slots[0], ...rest.slice(-r), ...rest.slice(0, -r)];
     const matches = [];
     for (let i = 0; i < total / 2; i++) {
       const a = arr[i];
@@ -892,6 +889,8 @@ function renderSquadList() {
 function assignPlayerToSelectedSlot(playerIdx) {
   const existingSlot = G.lineup.indexOf(playerIdx);
   const currentInTarget = G.lineup[selectedSlot];
+  const inTarget = TEAMS.find(t => t.id === G.teamId).players[currentInTarget];
+  if (inTarget?.red && existingSlot < 0) { alert('No podés reemplazar a un expulsado.'); return; }
   if (existingSlot >= 0 && existingSlot !== selectedSlot) {
     G.lineup[existingSlot] = currentInTarget;
     G.lineup[selectedSlot] = playerIdx;
@@ -920,6 +919,7 @@ let matchExpelledH = [], matchExpelledA = [], matchAllEvents = [];
 let homeDots = [], awayDots = [];
 
 function startMatch() {
+  if (G.cupPhase && !G.cups) { show('v-dash'); renderDash(); return; }
   if (G.cupPhase && G.cups) { startCupMatch(); return; }
   const round = G.fixture[G.fecha];
   const myMatch = round.find(m => m.home === G.teamId || m.away === G.teamId);
@@ -933,9 +933,9 @@ function startMatch() {
 }
 
 function startCupMatch() {
-  const myCup = getMyCup();
+  const myCup = getOwnCup();
   const round = myCup.fixture[G.cupFecha];
-  if (!round) { checkCupsEnd(); return; }
+  if (!round) { simAllCup(); return; }
   const myMatch = round.find(m => m.home === G.teamId || m.away === G.teamId);
   if (!myMatch || myMatch.away === -1) {
     simAllCupsThisFecha(); G.cupFecha++; save(); checkCupsEnd(); return;
@@ -1240,8 +1240,8 @@ function startSecondHalf() {
   startLiveLoop();
 }
 
-function generateFastMatch(hTeam, hLineup, aTeam, aLineup) {
-  const hOvr = calcTeamStrength(hTeam, hLineup), aOvr = calcTeamStrength(aTeam, aLineup);
+function generateFastMatch(hTeam, hLineup, aTeam, aLineup, hFm = '4-4-2', aFm = '4-4-2') {
+  const hOvr = calcTeamStrength(hTeam, hLineup, hFm), aOvr = calcTeamStrength(aTeam, aLineup, aFm);
   const events = [];
   const hPlayers = hLineup.map(i => hTeam.players[i]).filter(Boolean);
   const aPlayers = aLineup.map(i => aTeam.players[i]).filter(Boolean);
@@ -1303,7 +1303,7 @@ function afterLigaMatch() {
 }
 
 function afterCupMatch() {
-  const myCup = getMyCup();
+  const myCup = getOwnCup();
   const myMatch = myCup.fixture[G.cupFecha].find(m => m.home === G.teamId || m.away === G.teamId);
   const {home:h, away:a} = myMatch;
   if (!myCup.matchResults[G.cupFecha]) myCup.matchResults[G.cupFecha] = {};
@@ -1316,6 +1316,7 @@ function afterCupMatch() {
 }
 
 function simAll() {
+  if (G.cupPhase && !G.cups) return;
   SFX.kick();
   clearMatchCards();
   if (G.cupPhase && G.cups) { simAllCup(); return; }
@@ -1326,7 +1327,7 @@ function simAll() {
     const hT = TEAMS.find(t => t.id === m.home), aT = TEAMS.find(t => t.id === m.away);
     const hL = m.home === G.teamId ? G.lineup : buildLineupForFormation(m.home, '4-4-2');
     const aL = m.away === G.teamId ? G.lineup : buildLineupForFormation(m.away, '4-4-2');
-    const gen = generateFastMatch(hT, hL, aT, aL);
+    const gen = generateFastMatch(hT, hL, aT, aL, m.home === G.teamId ? G.formation : '4-4-2', m.away === G.teamId ? G.formation : '4-4-2');
     applyResult(G.table, m.home, m.away, gen.hGoals, gen.aGoals);
     G.matchResults[G.fecha][m.home] = {h:gen.hGoals, a:gen.aGoals};
     addGoalsToScorers(G.topScorers, gen.events);
@@ -1354,7 +1355,7 @@ function simAllCup() {
 }
 
 function simOtherCupsThisFecha() {
-  const myCupName = getMyCup()?.name;
+  const myCupName = getOwnCup()?.name;
   Object.values(G.cups).forEach(cup => {
     if (cup.name === myCupName) return;
     const round = cup.fixture[G.cupFecha];
@@ -1548,6 +1549,7 @@ function renderTable() {
 }
 
 function getMyCup() { return G.cups ? G.cups[G.activeCupTab] : null; }
+function getOwnCup() { return G.cups ? Object.values(G.cups).find(c => c.teams.includes(G.teamId)) : null; }
 
 function renderDash() {
   const t = TEAMS.find(x => x.id === G.teamId);
@@ -1576,14 +1578,14 @@ function renderDash() {
     document.getElementById('d-pts').textContent = myCup.table[G.teamId]?.pts || 0;
     document.querySelectorAll('.cup-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.cup === G.activeCupTab));
     const nx = document.getElementById('d-next');
-    const myMatch = myCup.fixture[G.cupFecha]?.find(m => m.home === G.teamId || m.away === G.teamId);
+    const myMatch = getOwnCup().fixture[G.cupFecha]?.find(m => m.home === G.teamId || m.away === G.teamId);
     if (myMatch) {
       if (myMatch.away === -1) nx.textContent = 'Próxima fecha: descanso (libre)';
       else {
         const opp = myMatch.home === G.teamId ? myMatch.away : myMatch.home;
         nx.textContent = `Próximo: vs ${TEAMS.find(x => x.id === opp).name} ${myMatch.home === G.teamId ? '(Local)' : '(Visita)'}`;
       }
-    } else nx.textContent = 'Fecha de otra copa por simular';
+    } else nx.textContent = 'Tu copa terminó: tocá jugar para completar las otras';
     document.getElementById('btn-play').style.display = 'block';
     document.getElementById('phase-note').textContent = 'Fase de copas: todos contra todos a una rueda dentro de cada copa.';
   } else {
