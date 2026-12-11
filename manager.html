@@ -181,6 +181,7 @@ box-shadow:inset 0 0 25px rgba(0,0,0,.45)}
 .champion-card{background:rgba(0,0,0,.35);border-radius:12px;padding:14px;margin:8px 0;display:flex;align-items:center;gap:12px}
 .champion-card .medal{font-size:28px}
 .champion-card .team-name{font-size:17px;font-weight:900;color:var(--gold)}
+.ren{background:none;border:0;cursor:pointer;padding:0 6px;font-size:13px}
 </style>
 </head>
 <body>
@@ -598,6 +599,39 @@ function processTeams(){
 }
 const TEAMS=processTeams();
 
+/* Evolución y apodos: se guardan aparte y sobreviven a "reiniciar temporada" */
+const PKEY='lmcManagerPlayers';
+let PD={};try{PD=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
+function pdata(tid,p){const t=PD[tid]||(PD[tid]={});return t[p.orig]||(t[p.orig]={xp:0})}
+function savePD(){try{localStorage.setItem(PKEY,JSON.stringify(PD))}catch(e){}}
+function refreshPlayer(tid,p){const d=PD[tid]?.[p.orig];p.xp=d?.xp||0;p.name=d?.nick||p.orig;p.ovr=Math.max(50,Math.min(99,p.base+Math.trunc(p.xp/10)))}
+TEAMS.forEach(t=>t.players.forEach(p=>{p.orig=p.name;p.base=p.ovr;refreshPlayer(t.id,p)}));
+
+/* XP por partido: ganar +2, perder -2, gol +3, valla invicta +2 (ARQ/DEF), roja -3 */
+function awardXP(team,lineup,gf,gc,goals){
+  lineup.forEach(i=>{
+    const p=team.players[i];if(!p)return;
+    let x=gf>gc?2:gf<gc?-2:0;
+    x+=3*goals.filter(e=>e.teamId===team.id&&e.player===p.name).length;
+    if(gc===0&&(p.pos==='ARQ'||p.pos==='DEF'))x+=2;
+    if(gc>=4&&(p.pos==='ARQ'||p.pos==='DEF'))x-=1;
+    if(p.red)x-=3;
+    const d=pdata(team.id,p);d.xp=Math.max(-100,Math.min(150,d.xp+x));
+  });
+  lineup.forEach(i=>{const p=team.players[i];if(p)refreshPlayer(team.id,p)});
+  savePD();
+}
+
+function renamePlayer(idx){
+  const p=TEAMS.find(t=>t.id===G.teamId).players[idx];
+  const v=prompt('Nombre o apodo (vacío = nombre original: '+p.orig+')',p.name);
+  if(v===null)return;
+  const nick=v.replace(/[<>&"]/g,'').trim().slice(0,24),old=p.name;
+  pdata(G.teamId,p).nick=nick&&nick!==p.orig?nick:'';savePD();refreshPlayer(G.teamId,p);
+  [G.topScorers,...Object.values(G.cups||{}).map(c=>c.topScorers)].forEach(l=>(l||[]).forEach(e=>{if(e.teamId===G.teamId&&e.name===old)e.name=p.name}));
+  save();renderTacticalBoard();
+}
+
 function setPlayerBasePosition(teamId, playerIdx, newPos) {
   const team = TEAMS.find(t => t.id === teamId);
   if (!team || !team.players[playerIdx]) return;
@@ -606,8 +640,8 @@ function setPlayerBasePosition(teamId, playerIdx, newPos) {
 
   const customMap = loadCustomPositions();
   if (!customMap[teamId]) customMap[teamId] = {};
-  if (newPos === player.defaultPos) delete customMap[teamId][player.name];
-  else customMap[teamId][player.name] = newPos;
+  if (newPos === player.defaultPos) delete customMap[teamId][player.orig];
+  else customMap[teamId][player.orig] = newPos;
   saveCustomPositions(customMap);
   SFX.kick();
   renderTacticalBoard();
@@ -800,7 +834,7 @@ function renderTacticalBoard() {
     if (player) {
       const effOvr = getEffectiveOvr(player, slot.req);
       const fitCls = getFitClass(player, slot.req);
-      const shortName = player.name.split(' ').slice(-1)[0];
+      const shortName = player.name !== player.orig ? player.name : player.name.split(' ').slice(-1)[0];
       node.innerHTML = `
         <div class="jersey" style="background:${team.c1};color:${team.c1==='#ffffff'?'#022c22':'#fff'}">
           <span class="j-ovr">${effOvr}</span>
@@ -867,7 +901,7 @@ function renderSquadList() {
       </select>
       <div class="pinfo">
         <div class="pname">${p.name}${isCustom ? '<span class="custom-badge">★</span>' : ''}${cards}</div>
-        <div class="ppos">OVR: ${p.ovr} · En ${targetSlot.role}: <b>${effOvr}</b> · Goles: ${p.g}</div>
+        <div class="ppos">OVR: ${p.ovr} · En ${targetSlot.role}: <b>${effOvr}</b> · Goles: ${p.g} · XP: ${p.xp>0?'+':''}${p.xp} <button type="button" class="ren" aria-label="Renombrar">✏️</button></div>
       </div>
       <div class="pst ${isTit ? 't' : 'b'}">${roleTag}</div>
     `;
@@ -876,6 +910,7 @@ function renderSquadList() {
     sel.onclick = (e) => e.stopPropagation();
     sel.onchange = (e) => { e.stopPropagation(); setPlayerBasePosition(G.teamId, i, e.target.value); };
 
+    d.querySelector('.ren').onclick = (e) => { e.stopPropagation(); renamePlayer(i); };
     d.onclick = () => { if (!p.red) assignPlayerToSelectedSlot(i); };
     el.appendChild(d);
   });
@@ -1076,6 +1111,7 @@ function openLiveTactics() {
 
 function startLiveLoop() {
   clearInterval(matchTimer);
+  if (matchHTeam.id === G.teamId) matchHLineup = [...G.lineup]; else matchALineup = [...G.lineup];
   matchTimer = setInterval(() => {
     if (matchPaused) return;
     matchMinute++;
@@ -1257,6 +1293,7 @@ function generateFastMatch(hTeam, hLineup, aTeam, aLineup, hFm = '4-4-2', aFm = 
       events.push({min, type:'goal', team:'away', player:s.name, teamId:aTeam.id}); aG++;
     }
   }
+  awardXP(hTeam,hLineup,hG,aG,events); awardXP(aTeam,aLineup,aG,hG,events);
   return {events, hGoals:hG, aGoals:aG};
 }
 
@@ -1284,6 +1321,8 @@ function clearMatchCards() {
 }
 
 function afterMatch() {
+  awardXP(matchHTeam,matchHLineup,matchScoreH,matchScoreA,matchAllEvents);
+  awardXP(matchATeam,matchALineup,matchScoreA,matchScoreH,matchAllEvents);
   clearMatchCards();
   if (matchContext === 'cup') afterCupMatch();
   else afterLigaMatch();
@@ -1345,7 +1384,7 @@ function simAllCup() {
     for (const m of round) {
       if (m.away === -1 || cup.matchResults[G.cupFecha][m.home]) continue;
       const hT = TEAMS.find(t => t.id === m.home), aT = TEAMS.find(t => t.id === m.away);
-      const gen = generateFastMatch(hT, buildLineupForFormation(m.home), aT, buildLineupForFormation(m.away));
+      const gen = generateFastMatch(hT, m.home === G.teamId ? G.lineup : buildLineupForFormation(m.home), aT, m.away === G.teamId ? G.lineup : buildLineupForFormation(m.away), m.home === G.teamId ? G.formation : '4-4-2', m.away === G.teamId ? G.formation : '4-4-2');
       applyResult(cup.table, m.home, m.away, gen.hGoals, gen.aGoals);
       cup.matchResults[G.cupFecha][m.home] = {h:gen.hGoals, a:gen.aGoals};
       addGoalsToScorers(cup.topScorers, gen.events);
@@ -1364,7 +1403,7 @@ function simOtherCupsThisFecha() {
     for (const m of round) {
       if (m.away === -1 || cup.matchResults[G.cupFecha][m.home]) continue;
       const hT = TEAMS.find(t => t.id === m.home), aT = TEAMS.find(t => t.id === m.away);
-      const gen = generateFastMatch(hT, buildLineupForFormation(m.home), aT, buildLineupForFormation(m.away));
+      const gen = generateFastMatch(hT, m.home === G.teamId ? G.lineup : buildLineupForFormation(m.home), aT, m.away === G.teamId ? G.lineup : buildLineupForFormation(m.away), m.home === G.teamId ? G.formation : '4-4-2', m.away === G.teamId ? G.formation : '4-4-2');
       applyResult(cup.table, m.home, m.away, gen.hGoals, gen.aGoals);
       cup.matchResults[G.cupFecha][m.home] = {h:gen.hGoals, a:gen.aGoals};
       addGoalsToScorers(cup.topScorers, gen.events);
@@ -1380,7 +1419,7 @@ function simAllCupsThisFecha() {
     for (const m of round) {
       if (m.away === -1 || cup.matchResults[G.cupFecha][m.home]) continue;
       const hT = TEAMS.find(t => t.id === m.home), aT = TEAMS.find(t => t.id === m.away);
-      const gen = generateFastMatch(hT, buildLineupForFormation(m.home), aT, buildLineupForFormation(m.away));
+      const gen = generateFastMatch(hT, m.home === G.teamId ? G.lineup : buildLineupForFormation(m.home), aT, m.away === G.teamId ? G.lineup : buildLineupForFormation(m.away), m.home === G.teamId ? G.formation : '4-4-2', m.away === G.teamId ? G.formation : '4-4-2');
       applyResult(cup.table, m.home, m.away, gen.hGoals, gen.aGoals);
       cup.matchResults[G.cupFecha][m.home] = {h:gen.hGoals, a:gen.aGoals};
       addGoalsToScorers(cup.topScorers, gen.events);
@@ -1394,7 +1433,7 @@ function simOthers() {
   for (const m of round) {
     if (m.home === G.teamId || m.away === G.teamId || m.away === -1 || G.matchResults[G.fecha][m.home]) continue;
     const hT = TEAMS.find(t => t.id === m.home), aT = TEAMS.find(t => t.id === m.away);
-    const gen = generateFastMatch(hT, buildLineupForFormation(m.home), aT, buildLineupForFormation(m.away));
+    const gen = generateFastMatch(hT, m.home === G.teamId ? G.lineup : buildLineupForFormation(m.home), aT, m.away === G.teamId ? G.lineup : buildLineupForFormation(m.away), m.home === G.teamId ? G.formation : '4-4-2', m.away === G.teamId ? G.formation : '4-4-2');
     applyResult(G.table, m.home, m.away, gen.hGoals, gen.aGoals);
     G.matchResults[G.fecha][m.home] = {h:gen.hGoals, a:gen.aGoals};
     addGoalsToScorers(G.topScorers, gen.events);
